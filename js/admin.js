@@ -8,6 +8,7 @@
     '#tasks': 'tasks',
     '#create': 'tasks',
     '#users': 'users',
+    '#audit': 'audit',
     '#transactions': 'transactions',
     '#referrals': 'referrals',
     '#withdrawals': 'withdrawals'
@@ -17,7 +18,8 @@
     overview: ['Admin dashboard', 'Live account statistics from Supabase.'],
     review: ['Review submissions', 'Approve or reject demo submissions from students.'],
     tasks: ['Sponsored tasks', 'Create demo tasks and pause or resume existing ones.'],
-    users: ['Users', 'Everyone with a demo account in this browser.'],
+    users: ['Users', 'Registered EarnCircle accounts from Supabase.'],
+    audit: ['Audit Logs', 'A record of important actions performed across EarnCircle.'],
     transactions: ['Transactions', 'Every demo reward across the platform.'],
     referrals: ['Referral activity', 'Who invited whom, and whether it qualified.'],
     withdrawals: ['Withdrawals', 'Not available in this prototype.']
@@ -228,33 +230,135 @@
     `;
   }
 
-  function usersSection(d) {
+  // LIVE USERS SECTION
+  function usersSection(users) {
     const H = [
       ['Name'],
-      ['Email'],
       ['Role'],
-      ['Joined'],
-      ['Submissions', 'num'],
-      ['Approved', 'num'],
-      ['Referrals', 'num']
+      ['Account status'],
+      ['Email verification'],
+      ['Joined']
     ];
 
     return `
       <section class="card">
-        <h2>Users (${d.users.length})</h2>
+        <h2>Registered users (${users.length})</h2>
 
-        ${table(H, d.users.map((u) => row(H, [
-          `<strong>${esc(u.name)}</strong>`,
-          esc(u.email),
-          u.role === 'admin' ? '<span class="badge neutral">Admin</span>' : 'Student',
-          date(u.joined),
-          u.role === 'admin' ? '–' : u.submissions,
-          u.role === 'admin' ? '–' : demo(u.approved),
-          u.role === 'admin' ? '–' : u.referrals
-        ])))}
+        ${users.length
+          ? table(H, users.map((u) => row(H, [
+              `<strong>${esc(u.full_name || 'Unnamed user')}</strong>`,
+              u.role === 'admin'
+                ? '<span class="badge neutral">Admin</span>'
+                : 'Student',
+              badge(u.status),
+              u.email_verified_at
+                ? '<span class="badge neutral">Verified</span>'
+                : '<span class="badge demo">Unverified</span>',
+              date(u.created_at)
+            ])))
+          : empty(
+              'No registered users',
+              'Registered accounts will appear here.',
+              '',
+              '👥'
+            )
+        }
 
         <p class="small muted" style="margin:14px 0 0">
-          Read-only. Suspending, deleting or changing roles needs a real backend (see README).
+          Live Supabase records. This section is currently read-only.
+        </p>
+      </section>
+    `;
+  }
+
+  // LIVE AUDIT LOGS SECTION
+  function auditSection(logs, profiles) {
+    const names = new Map(
+      profiles.map((profile) => [profile.id, profile.full_name])
+    );
+
+    const actions = [...new Set(
+      logs.map((log) => log.action).filter(Boolean)
+    )];
+
+    const rows = logs.map((log) => {
+      const actor = log.actor_id
+        ? names.get(log.actor_id) || log.actor_id
+        : 'System';
+
+      const metadata = JSON.stringify(log.metadata || {}, null, 2);
+
+      const searchText = [
+        actor,
+        log.actor_id,
+        log.action,
+        log.target_type,
+        log.target_id,
+        metadata
+      ].join(' ').toLowerCase();
+
+      return `
+        <tr
+          data-audit-row
+          data-search="${esc(searchText)}"
+          data-action="${esc(log.action || '')}"
+        >
+          <td>
+            <strong>${esc(actor)}</strong>
+            <div class="small muted">${esc(log.actor_id || '')}</div>
+          </td>
+          <td>${esc(log.action || 'Unknown')}</td>
+          <td>${esc(log.target_type || '—')}</td>
+          <td>${esc(log.target_id || '—')}</td>
+          <td>
+            <details>
+              <summary>View details</summary>
+              <pre>${esc(metadata)}</pre>
+            </details>
+          </td>
+          <td>${esc(new Date(log.created_at).toLocaleString('en-GB'))}</td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <section class="card">
+        <div class="filters">
+          <input
+            id="audit-search"
+            type="search"
+            placeholder="Search audit logs..."
+            aria-label="Search audit logs"
+          >
+
+          <select id="audit-action" aria-label="Filter by action">
+            <option value="all">All actions</option>
+            ${actions.map((action) =>
+              `<option value="${esc(action)}">${esc(action)}</option>`
+            ).join('')}
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="responsive">
+            <thead>
+              <tr>
+                <th>Admin / Actor</th>
+                <th>Action</th>
+                <th>Target type</th>
+                <th>Target ID</th>
+                <th>Details</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows || '<tr><td colspan="6">No audit records found.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+
+        <p class="small muted" style="margin-top:14px">
+          Showing the latest ${logs.length} audit records. This section is read-only.
         </p>
       </section>
     `;
@@ -428,13 +532,108 @@
         body = overview(stats);
         live = true;
 
+      } else if (section === 'users') {
+        view.innerHTML = `
+          <div class="page-head">
+            <div>
+              <h1>Users</h1>
+              <p class="muted">Loading registered accounts from Supabase...</p>
+            </div>
+            <span class="badge neutral">LIVE</span>
+          </div>
+          <section class="card">Loading users...</section>
+        `;
+
+        const client = await EC.auth.getClient();
+
+        const [profilesResult, rolesResult] = await Promise.all([
+          client
+            .from('profiles')
+            .select('id, full_name, status, email_verified_at, created_at')
+            .order('created_at', { ascending: false }),
+
+          client
+            .from('user_roles')
+            .select('user_id, role')
+        ]);
+
+        if (version !== draw.version) return;
+
+        if (profilesResult.error) {
+          throw new Error(profilesResult.error.message);
+        }
+
+        if (rolesResult.error) {
+          throw new Error(rolesResult.error.message);
+        }
+
+        const rolesByUser = {};
+
+        rolesResult.data.forEach((item) => {
+          if (item.role === 'admin') {
+            rolesByUser[item.user_id] = 'admin';
+          } else if (!rolesByUser[item.user_id]) {
+            rolesByUser[item.user_id] = 'student';
+          }
+        });
+
+        const users = profilesResult.data.map((user) => ({
+          ...user,
+          role: rolesByUser[user.id] || 'student'
+        }));
+
+        body = usersSection(users);
+        live = true;
+
+      } else if (section === 'audit') {
+        view.innerHTML = `
+          <div class="page-head">
+            <div>
+              <h1>Audit Logs</h1>
+              <p class="muted">Loading platform activity from Supabase...</p>
+            </div>
+            <span class="badge neutral">LIVE</span>
+          </div>
+          <section class="card">Loading audit records...</section>
+        `;
+
+        const client = await EC.auth.getClient();
+
+        const [logsResult, profilesResult] = await Promise.all([
+          client
+            .from('audit_logs')
+            .select('id, actor_id, action, target_type, target_id, metadata, created_at')
+            .order('created_at', { ascending: false })
+            .limit(200),
+
+          client
+            .from('profiles')
+            .select('id, full_name')
+        ]);
+
+        if (version !== draw.version) return;
+
+        if (logsResult.error) {
+          throw new Error(logsResult.error.message);
+        }
+
+        if (profilesResult.error) {
+          throw new Error(profilesResult.error.message);
+        }
+
+        body = auditSection(
+          logsResult.data || [],
+          profilesResult.data || []
+        );
+
+        live = true;
+
       } else {
         const d = EC.store.adminData();
 
         body = {
           review: reviewSection,
           tasks: tasksSection,
-          users: usersSection,
           transactions: transactionsSection,
           referrals: referralsSection,
           withdrawals: withdrawalsSection
@@ -446,7 +645,7 @@
 
       body = `
         <section class="card">
-          <h2>Could not load account statistics</h2>
+          <h2>Could not load ${section === 'users' ? 'users' : section === 'audit' ? 'audit logs' : 'account statistics'}</h2>
           <p class="small muted">${esc(err.message)}</p>
           <button class="btn" type="button" id="retry-overview">
             Try again
@@ -454,7 +653,7 @@
         </section>
       `;
 
-      if (section !== 'overview') {
+      if (section !== 'overview' && section !== 'users' && section !== 'audit') {
         toast(err.message, 'error');
         return;
       }
@@ -480,6 +679,25 @@
     if (retry) {
       retry.addEventListener('click', () => draw());
     }
+
+    // AUDIT LOG SEARCH AND FILTER
+    const auditSearchInput = $('#audit-search', view);
+    const auditActionSelect = $('#audit-action', view);
+
+    function filterAuditLogs() {
+      const search = (auditSearchInput?.value || '').toLowerCase();
+      const action = auditActionSelect?.value || 'all';
+
+      view.querySelectorAll('[data-audit-row]').forEach((row) => {
+        const matchesSearch = row.dataset.search.includes(search);
+        const matchesAction = action === 'all' || row.dataset.action === action;
+
+        row.hidden = !(matchesSearch && matchesAction);
+      });
+    }
+
+    auditSearchInput?.addEventListener('input', filterAuditLogs);
+    auditActionSelect?.addEventListener('change', filterAuditLogs);
 
     const current = 'admin.html' +
       (section === 'overview' ? '' : '#' + section);
@@ -595,3 +813,5 @@
     }
   });
 })();
+
+

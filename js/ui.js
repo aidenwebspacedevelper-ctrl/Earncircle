@@ -1,3 +1,4 @@
+
 /* Shared interface helpers: layout, navigation, states, toasts and page boot. */
 (function () {
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,6 +22,8 @@
       ['admin.html#review', 'Review', 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9'],
       ['admin.html#tasks', 'Tasks', 'M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2'],
       ['admin.html#users', 'Users', 'M16 21v-2a4 4 0 0 0-8 0v2M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7'],
+      ['admin.html#audit', 'Audit Logs', 'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5'],
+      ['admin.html#audit', 'Audit Logs', 'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5'],
       ['admin.html#transactions', 'Transactions', 'M7 7h13l-3-3M17 17H4l3 3'],
       ['admin.html#referrals', 'Referrals', 'M16 21v-2a4 4 0 0 0-8 0v2M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6'],
       ['admin.html#withdrawals', 'Withdrawals', 'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2M17 14h.01']
@@ -30,7 +33,6 @@
   function toast(message, type = 'ok') {
     let host = $('#toasts');
     if (!host) { host = document.createElement('div'); host.id = 'toasts'; host.setAttribute('aria-live', 'polite'); }
-    // An open modal dialog sits above the page, so show the toast inside it.
     (document.querySelector('dialog[open]') || document.body).appendChild(host);
     const t = document.createElement('div');
     t.className = 'toast ' + type;
@@ -82,7 +84,6 @@
         </div>
       </div>
       ${isAdmin ? '' : `<nav class="bottom-nav" aria-label="Main mobile">${links}</nav>`}`;
-    // The skip link must not change the admin page's hash-based section.
     $('.skip').addEventListener('click', (e) => { e.preventDefault(); $('#main').focus(); });
     $('#logout').addEventListener('click', () => { EC.auth.signOut().finally(() => { location.href = 'index.html'; }); });
   }
@@ -94,7 +95,6 @@
     $('[data-reset]', view).onclick = () => { EC.store.reset(); location.href = 'index.html'; };
   }
 
-  /* Boot a protected page: guard by role, show loading, then render. */
   function run({ file, role, render }) {
     let user;
     try { user = EC.store.currentUser(); }
@@ -124,8 +124,7 @@
         ready = true;
       } catch (e) { failure(view, e); }
     };
-    setTimeout(draw, 350); // simulated network delay so the loading state is visible
-    // Reflect changes made in another tab, without wiping a form being filled in.
+    setTimeout(draw, 350);
     window.addEventListener('storage', (e) => {
       if (!ready || e.key !== EC.CONFIG.STORAGE_KEY) return;
       if (document.querySelector('dialog[open]') || file === 'admin.html') toast('Demo data changed in another tab. Refresh to see it.');
@@ -134,7 +133,6 @@
   }
 
   function page(opts) {
-    // Resolve the real session (if any) before anything is drawn or guarded.
     EC.auth.init().then(() => run(opts), (e) => {
       document.body.innerHTML = '<main style="padding:20px;max-width:640px;margin:0 auto"><div id="view"></div></main>';
       failure($('#view'), e);
