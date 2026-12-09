@@ -1,3 +1,4 @@
+
 /*
  * Authentication service.
  *   • Real mode (Supabase configured): email + password with email confirmation.
@@ -49,13 +50,20 @@
     if (p.length > 72) return 'Passwords can be at most 72 characters.';
     return '';
   }
-  function isAdult(dob) {                       // dob = 'YYYY-MM-DD'
+  function isAdult(dob) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return false;
-    const d = new Date(dob + 'T00:00:00'); if (isNaN(d)) return false;
-    const cutoff = new Date(); cutoff.setHours(0, 0, 0, 0); cutoff.setFullYear(cutoff.getFullYear() - 18);
+    const d = new Date(dob + 'T00:00:00');
+    if (isNaN(d)) return false;
+    const cutoff = new Date();
+    cutoff.setHours(0, 0, 0, 0);
+    cutoff.setFullYear(cutoff.getFullYear() - 18);
     return d >= new Date('1900-01-01T00:00:00') && d <= cutoff;
   }
-  function fail(message, code) { const e = new Error(message); e.code = code || ''; return e; }
+  function fail(message, code) {
+    const e = new Error(message);
+    e.code = code || '';
+    return e;
+  }
   function mapError(err, context) {
     const code = err && (err.code || '');
     const msg = (err && err.message) || '';
@@ -78,7 +86,11 @@
     ]);
     if (p.error || r.error) throw new Error('Could not load your profile. Please try again.');
     if (!p.data) throw new Error('Your account has no profile yet. Please contact support.');
-    if (p.data.status === 'suspended') { await client.auth.signOut(); user = null; throw fail('This account is suspended.', 'suspended'); }
+    if (p.data.status === 'suspended') {
+      await client.auth.signOut();
+      user = null;
+      throw fail('This account is suspended.', 'suspended');
+    }
     const roles = (r.data || []).map((x) => x.role);
     user = {
       id: uid,
@@ -86,7 +98,7 @@
       name: p.data.full_name,
       email: session.user.email,
       emailVerified: !!p.data.email_verified_at,
-      refCode: null,                     // referral codes arrive in Milestone 2
+      refCode: null,
       joined: p.data.created_at
     };
     return user;
@@ -99,6 +111,14 @@
     recovering: false,
     onRecovery: null,
     get user() { return user; },
+
+    // Provides the existing authenticated Supabase client to authorized app modules.
+    async getClient() {
+      if (!real) throw new Error('Supabase backend is not configured.');
+      await api.init();
+      return client;
+    },
+
     validate: { email: validEmail, password: passwordProblem, adult: isAdult },
 
     /** Resolves to the signed-in user, or null. Safe to call many times. */
@@ -112,37 +132,43 @@
             auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
           });
           client.auth.onAuthStateChange((event) => {
-            if (event === 'PASSWORD_RECOVERY') { api.recovering = true; if (api.onRecovery) api.onRecovery(); }
+            if (event === 'PASSWORD_RECOVERY') {
+              api.recovering = true;
+              if (api.onRecovery) api.onRecovery();
+            }
             if (event === 'SIGNED_OUT') user = null;
           });
           const { data, error } = await client.auth.getSession();
           if (error) throw new Error('Could not check your sign-in status.');
           return data.session ? loadUser(data.session) : null;
         })();
-        initPromise.catch(() => { initPromise = null; });   // allow retry after a failure
+        initPromise.catch(() => { initPromise = null; });
       }
       return initPromise;
     },
 
     async signUp({ fullName, email, password, dateOfBirth, accepted }) {
-      fullName = clean(fullName); email = clean(email).toLowerCase();
+      fullName = clean(fullName);
+      email = clean(email).toLowerCase();
       if (fullName.length < 2 || fullName.length > 60) throw fail('Enter your full name (2–60 characters).');
       if (!validEmail(email)) throw fail('Enter a valid email address.');
-      const pw = passwordProblem(password); if (pw) throw fail(pw);
+      const pw = passwordProblem(password);
+      if (pw) throw fail(pw);
       if (!isAdult(dateOfBirth)) throw fail('You must be 18 or older to use EarnCircle. Enter your date of birth.');
       if (!accepted) throw fail('Please accept the notice below to continue.');
       await api.init();
       const { data, error } = await client.auth.signUp({
         email, password,
         options: {
-          data: { full_name: fullName, date_of_birth: dateOfBirth, terms_accepted: true },   // never a role
+          data: { full_name: fullName, date_of_birth: dateOfBirth, terms_accepted: true },
           emailRedirectTo: new URL('login.html?confirmed=1', location.href).href
         }
       });
       if (error) throw mapError(error, 'signup');
-      // With email confirmation on, no session is returned. An already-registered email also looks identical,
-      // so the screen never reveals whether an address is taken.
-      if (data.session) { await loadUser(data.session); return { status: 'signed_in', user }; }
+      if (data.session) {
+        await loadUser(data.session);
+        return { status: 'signed_in', user };
+      }
       return { status: 'confirm_email', email };
     },
 
@@ -160,7 +186,11 @@
       email = clean(email).toLowerCase();
       if (!validEmail(email)) throw fail('Enter a valid email address.');
       await api.init();
-      const { error } = await client.auth.resend({ type: 'signup', email, options: { emailRedirectTo: new URL('login.html?confirmed=1', location.href).href } });
+      const { error } = await client.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: new URL('login.html?confirmed=1', location.href).href }
+      });
       if (error) throw mapError(error, 'resend');
     },
 
@@ -168,13 +198,15 @@
       email = clean(email).toLowerCase();
       if (!validEmail(email)) throw fail('Enter a valid email address.');
       await api.init();
-      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: new URL('login.html?recovery=1', location.href).href });
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: new URL('login.html?recovery=1', location.href).href
+      });
       if (error && /rate/i.test(error.message || '')) throw mapError(error, 'reset');
-      // Always report success so the form cannot be used to discover which emails are registered.
     },
 
     async updatePassword(password) {
-      const pw = passwordProblem(password); if (pw) throw fail(pw);
+      const pw = passwordProblem(password);
+      if (pw) throw fail(pw);
       await api.init();
       const { error } = await client.auth.updateUser({ password });
       if (error) throw mapError(error, 'update');
@@ -182,7 +214,13 @@
     },
 
     async signOut() {
-      if (real && client) { try { await client.auth.signOut(); } catch (e) { /* ignore: we still clear locally */ } }
+      if (real && client) {
+        try {
+          await client.auth.signOut();
+        } catch (e) {
+          /* ignore: we still clear locally */
+        }
+      }
       user = null;
       if (!real) EC.store.logout();
     }
