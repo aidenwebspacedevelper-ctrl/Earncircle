@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Log in · EarnCircle (Demo)</title>
+  <meta name="description" content="Demo access to the EarnCircle prototype.">
+  <meta name="theme-color" content="#0a1628">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+  <main class="auth">
+    <aside class="auth-side"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="">EarnCircle</a>
+      <div><h2>Welcome back.</h2><ul class="ticks"><li>DEMO credits only, no real money</li><li>Every submission reviewed by an admin</li><li data-mode="demo">Your data stays in this browser</li><li data-mode="real">Email confirmation required, 18+ only</li></ul></div>
+      <p class="small">Fictional sample data. Nothing here is a job offer or income promise.</p></aside>
+    <section class="auth-main"><div class="auth-box">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="">EarnCircle</a>
+      <div class="card">
+        <h1>Log in</h1>
+        <p class="muted small" data-mode="demo">Prototype login: no passwords and no real authentication.</p>
+        <p class="muted small" data-mode="real">Sign in with your EarnCircle email and password.</p>
+        <div id="login-notice" class="notice" role="status" hidden></div>
+        <form id="login-form" novalidate>
+          <div class="form-error" role="alert" hidden></div>
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+          <label class="field" data-mode="real"><span>Password</span><input name="password" type="password" autocomplete="current-password" maxlength="72"></label>
+          <button class="btn btn-block" type="submit">Log in</button>
+        </form>
+        <div id="resend-box" class="notice warn" style="margin-top:14px" hidden>
+          <p class="small" style="margin:0 0 8px">Your email address is not confirmed yet.</p>
+          <button type="button" class="btn btn-ghost btn-sm" id="resend">Resend confirmation email</button>
+        </div>
+        <p class="small" data-mode="real" style="margin:14px 0 0"><button type="button" class="linklike" id="forgot">Forgot your password?</button></p>
+        <form id="forgot-form" novalidate hidden style="margin-top:12px">
+          <div class="form-error" role="alert" hidden></div>
+          <label class="field"><span>Email for password reset</span><input name="email" type="email" autocomplete="email"></label>
+          <div class="row"><button class="btn btn-sm" type="submit">Send reset link</button><button class="btn btn-ghost btn-sm" type="button" id="forgot-cancel">Cancel</button></div>
+        </form>
+        <form id="recovery-form" novalidate hidden>
+          <h2>Choose a new password</h2>
+          <div class="form-error" role="alert" hidden></div>
+          <label class="field"><span>New password</span><input name="password" type="password" autocomplete="new-password" maxlength="72"><span class="hint">8+ characters with upper case, lower case and a number.</span></label>
+          <label class="field"><span>Confirm new password</span><input name="confirm" type="password" autocomplete="new-password" maxlength="72"></label>
+          <button class="btn btn-block" type="submit">Save new password</button>
+        </form>
+        <div data-mode="demo">
+          <div class="divider">or use a sample account</div>
+          <div class="stack">
+            <button class="btn btn-navy" type="button" data-demo="sam@student.example">Continue as demo student</button>
+            <button class="btn btn-ghost" type="button" data-demo="admin@earncircle.example">Continue as demo admin</button>
+          </div>
+        </div>
+        <p class="small" style="margin:20px 0 0">New here? <a href="signup.html">Create an account</a></p>
+      </div>
+      <div class="auth-foot small muted"><a href="index.html">← Back to home</a><button type="button" class="btn btn-ghost btn-sm" id="reset-demo">Reset demo data</button></div>
+      <noscript><p class="notice error">JavaScript is required.</p></noscript>
+    </div></section>
+  </main>
+  <script src="js/data.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth-service.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

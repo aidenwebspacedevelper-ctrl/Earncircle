@@ -1,0 +1,36 @@
+# EarnCircle local Supabase configuration (Milestone 1).
+# Used by the Supabase CLI for local development (`supabase start`).
+# NOTE: this file configures LOCAL development only. Your hosted project's
+# Auth settings must be set in the Supabase dashboard (see README, "Remaining configuration").
+project_id = "earncircle"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]   # `private` is deliberately NOT exposed through the API
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:8000"
+additional_redirect_urls = ["http://localhost:8000/login.html", "http://127.0.0.1:8000/login.html"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+minimum_password_length = 8
+password_requirements = "lower_upper_letters_digits"
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true            # users must confirm their email before they can sign in
+secure_password_change = true
+
+[auth.mfa.totp]
+enroll_enabled = true                  # admins should enrol TOTP (see README)
+verify_enabled = true
