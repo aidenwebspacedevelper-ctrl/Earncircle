@@ -1,0 +1,35 @@
+﻿      name: p.data.full_name,
+      email: session.user.email,
+      emailVerified: !!p.data.email_verified_at,
+      refCode: null,                     // referral codes arrive in Milestone 2
+      joined: p.data.created_at
+    };
+    return user;
+  }
+
+  /* ---------- public API ---------- */
+  const api = {
+    mode: real ? 'supabase' : 'demo',
+    passwordHelp: PASSWORD_HELP,
+    recovering: false,
+    onRecovery: null,
+    get user() { return user; },
+    validate: { email: validEmail, password: passwordProblem, adult: isAdult },
+
+    /** Resolves to the signed-in user, or null. Safe to call many times. */
+    init() {
+      if (!real) return Promise.resolve(null);
+      if (!initPromise) {
+        initPromise = (async () => {
+          checkConfig();
+          await loadSdk();
+          client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          });
+          client.auth.onAuthStateChange((event) => {
+            if (event === 'PASSWORD_RECOVERY') { api.recovering = true; if (api.onRecovery) api.onRecovery(); }
+            if (event === 'SIGNED_OUT') user = null;
+          });
+          const { data, error } = await client.auth.getSession();
+          if (error) throw new Error('Could not check your sign-in status.');
+          return data.session ? loadUser(data.session) : null;

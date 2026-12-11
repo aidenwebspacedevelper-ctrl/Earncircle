@@ -110,10 +110,25 @@
     `;
   }
 
+  function renderProofData(proofData) {
+    if (!proofData || typeof proofData !== 'object') return '';
+    const entries = Object.entries(proofData);
+    if (!entries.length) return '';
+
+    return `
+      <div class="notice" style="margin:8px 0">
+        ${entries.map(([k, v]) => `
+          <div class="small"><strong>${esc(k)}:</strong> ${esc(String(v ?? ''))}</div>
+        `).join('')}
+      </div>
+    `;
+  }
+
   function reviewSection(d) {
     const submissions = d.submissions || [];
     const tasks = d.tasks || [];
     const profiles = d.profiles || [];
+    const signedUrls = d.signedUrls || new Map();
 
     const taskMap = new Map(tasks.map((t) => [t.id, t]));
     const profileMap = new Map(profiles.map((p) => [p.id, p]));
@@ -142,6 +157,7 @@
             const proofText = s.proof_text || s.submission_text || s.note || '';
             const proofUrl = s.proof_url || s.link_url || '';
             const proofImage = s.proof_image_path || s.image_path || '';
+            const signedUrl = proofImage ? signedUrls.get(proofImage) : '';
             const reviewNotes = s.review_notes || s.rejection_reason || s.feedback || '';
 
             return `
@@ -156,6 +172,8 @@
                   submitted ${date(s.created_at)} ·
                   <strong>${money(rewardKobo)}</strong>
                 </p>
+
+                ${renderProofData(s.proof_data)}
 
                 ${proofText
                   ? `<p class="quote">${esc(proofText)}</p>`
@@ -172,7 +190,13 @@
                 }
 
                 ${proofImage
-                  ? `<p class="small muted">Proof image file: <code>${esc(proofImage)}</code></p>`
+                  ? signedUrl
+                    ? `<div style="margin:10px 0">
+                        <a href="${esc(signedUrl)}" target="_blank" rel="noopener noreferrer">
+                          <img src="${esc(signedUrl)}" alt="Student proof screenshot" style="max-height:220px;border-radius:10px;border:1px solid var(--line,#e5e7eb)">
+                        </a>
+                      </div>`
+                    : `<p class="small muted">Proof image file: <code>${esc(proofImage)}</code></p>`
                   : ''
                 }
 
@@ -305,6 +329,32 @@
               </label>
             </div>
 
+            <details style="margin:14px 0">
+              <summary><strong>Sponsor extras (optional: promo code, badge/asset, custom fields)</strong></summary>
+              <div class="form-grid" style="margin-top:12px">
+                <label class="field">
+                  <span>Required code / tag</span>
+                  <input name="promoCode" maxlength="100" placeholder="e.g. CIRCLE20 or #EarnCircle">
+                </label>
+
+                <label class="field">
+                  <span>Badge / asset link</span>
+                  <input name="badgeUrl" type="url" maxlength="300" placeholder="https://...">
+                </label>
+
+                <label class="field full">
+                  <span>Custom student input fields (comma-separated)</span>
+                  <input name="customFields" maxlength="300" placeholder="e.g. TikTok Username, Referral Code Used">
+                  <span class="hint">Each label becomes a required input box on the student's submission form.</span>
+                </label>
+
+                <label class="field full">
+                  <span>Extra sponsor note</span>
+                  <input name="extraNotes" maxlength="300" placeholder="e.g. Must keep badge visible for 24 hours">
+                </label>
+              </div>
+            </details>
+
             <button class="btn" type="submit">Create task</button>
           </form>
         </section>
@@ -342,7 +392,6 @@
     `;
   }
 
-  // LIVE USERS SECTION
   function usersSection(users) {
     const H = [
       ['Name'],
@@ -383,7 +432,6 @@
     `;
   }
 
-  // LIVE AUDIT LOGS SECTION
   function auditSection(logs, profiles) {
     const names = new Map(
       profiles.map((profile) => [profile.id, profile.full_name])
@@ -476,7 +524,6 @@
     `;
   }
 
-  // CAMPAIGN ADMIN SECTION
   function campaignCreateSection() {
     return `
       <section class="card">
@@ -1098,7 +1145,7 @@
 
       client
         .from('campaign_tasks')
-        .select('id,campaign_id,title,description,instructions,reward_kobo,max_completions,proof_types,proof_instructions,status,created_at,updated_at')
+        .select('id,campaign_id,title,description,instructions,reward_kobo,max_completions,proof_types,proof_instructions,requirements,status,created_at,updated_at')
         .order('created_at', { ascending: false })
     ]);
 
@@ -1132,10 +1179,26 @@
     if (tasksResult.error) throw new Error(tasksResult.error.message);
     if (profilesResult.error) throw new Error(profilesResult.error.message);
 
+    const subs = submissionsResult.data || [];
+    const signedUrls = new Map();
+
+    for (const s of subs) {
+      const path = s.proof_image_path || s.image_path;
+      if (path && !signedUrls.has(path)) {
+        const { data } = await client.storage
+          .from('task-proofs')
+          .createSignedUrl(path, 3600);
+        if (data?.signedUrl) {
+          signedUrls.set(path, data.signedUrl);
+        }
+      }
+    }
+
     return {
-      submissions: submissionsResult.data || [],
+      submissions: subs,
       tasks: tasksResult.data || [],
-      profiles: profilesResult.data || []
+      profiles: profilesResult.data || [],
+      signedUrls
     };
   }
 
@@ -1846,7 +1909,6 @@
       retry.addEventListener('click', () => draw());
     }
 
-    // AUDIT LOG SEARCH AND FILTER
     const auditSearchInput = $('#audit-search', view);
     const auditActionSelect = $('#audit-action', view);
 
@@ -1916,6 +1978,20 @@
           }
           if (!proofInstructions) throw new Error('Enter proof instructions.');
 
+          const promoCode = (f.promoCode?.value || '').trim();
+          const badgeUrl = (f.badgeUrl?.value || '').trim();
+          const extraNotes = (f.extraNotes?.value || '').trim();
+          const customFields = (f.customFields?.value || '')
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          const requirements = {};
+          if (promoCode) requirements.promo_code = promoCode;
+          if (badgeUrl) requirements.badge_url = badgeUrl;
+          if (extraNotes) requirements.extra_notes = extraNotes;
+          if (customFields.length) requirements.custom_fields = customFields;
+
           const rewardKobo = toKobo(f.reward.value);
           const client = await getClient();
 
@@ -1927,7 +2003,8 @@
             p_reward_kobo: rewardKobo,
             p_max_completions: maxCompletions,
             p_proof_types: proofTypes,
-            p_proof_instructions: proofInstructions
+            p_proof_instructions: proofInstructions,
+            p_requirements: requirements
           });
 
           if (error) throw new Error(error.message);
@@ -1943,7 +2020,6 @@
       });
     }
 
-    // CAMPAIGN CREATION
     const createCampaignForm = $('#campaign-create-form', view);
 
     if (createCampaignForm) {
@@ -1969,7 +2045,6 @@
       });
     }
 
-    // CAMPAIGN EDITING
     const editCampaignForm = $('#campaign-edit-form', view);
 
     if (editCampaignForm) {
@@ -1995,7 +2070,6 @@
       });
     }
 
-    // CAMPAIGN FUNDING RECORDING
     view.querySelectorAll('[data-funding-form]').forEach((form) => {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -2018,7 +2092,6 @@
       });
     });
 
-    // CAMPAIGN COVER UPLOAD
     view.querySelectorAll('[data-cover-form]').forEach((form) => {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();

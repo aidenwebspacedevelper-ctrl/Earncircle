@@ -1,0 +1,70 @@
+﻿      }
+      return initPromise;
+    },
+
+    async signUp({ fullName, email, password, dateOfBirth, accepted }) {
+      fullName = clean(fullName); email = clean(email).toLowerCase();
+      if (fullName.length < 2 || fullName.length > 60) throw fail('Enter your full name (2â€“60 characters).');
+      if (!validEmail(email)) throw fail('Enter a valid email address.');
+      const pw = passwordProblem(password); if (pw) throw fail(pw);
+      if (!isAdult(dateOfBirth)) throw fail('You must be 18 or older to use EarnCircle. Enter your date of birth.');
+      if (!accepted) throw fail('Please accept the notice below to continue.');
+      await api.init();
+      const { data, error } = await client.auth.signUp({
+        email, password,
+        options: {
+          data: { full_name: fullName, date_of_birth: dateOfBirth, terms_accepted: true },   // never a role
+          emailRedirectTo: new URL('login.html?confirmed=1', location.href).href
+        }
+      });
+      if (error) throw mapError(error, 'signup');
+      // With email confirmation on, no session is returned. An already-registered email also looks identical,
+      // so the screen never reveals whether an address is taken.
+      if (data.session) { await loadUser(data.session); return { status: 'signed_in', user }; }
+      return { status: 'confirm_email', email };
+    },
+
+    async signIn(email, password) {
+      email = clean(email).toLowerCase();
+      if (!validEmail(email)) throw fail('Enter a valid email address.');
+      if (!password) throw fail('Enter your password.');
+      await api.init();
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw mapError(error, 'login');
+      return loadUser(data.session);
+    },
+
+    async resendConfirmation(email) {
+      email = clean(email).toLowerCase();
+      if (!validEmail(email)) throw fail('Enter a valid email address.');
+      await api.init();
+      const { error } = await client.auth.resend({ type: 'signup', email, options: { emailRedirectTo: new URL('login.html?confirmed=1', location.href).href } });
+      if (error) throw mapError(error, 'resend');
+    },
+
+    async requestPasswordReset(email) {
+      email = clean(email).toLowerCase();
+      if (!validEmail(email)) throw fail('Enter a valid email address.');
+      await api.init();
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: new URL('login.html?recovery=1', location.href).href });
+      if (error && /rate/i.test(error.message || '')) throw mapError(error, 'reset');
+      // Always report success so the form cannot be used to discover which emails are registered.
+    },
+
+    async updatePassword(password) {
+      const pw = passwordProblem(password); if (pw) throw fail(pw);
+      await api.init();
+      const { error } = await client.auth.updateUser({ password });
+      if (error) throw mapError(error, 'update');
+      api.recovering = false;
+    },
+
+    async signOut() {
+      if (real && client) { try { await client.auth.signOut(); } catch (e) { /* ignore: we still clear locally */ } }
+      user = null;
+      if (!real) EC.store.logout();
+    }
+  };
+
+  EC.auth = api;
+})();

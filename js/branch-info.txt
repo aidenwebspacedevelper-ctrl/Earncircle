@@ -1,0 +1,2 @@
+﻿* feature/admin-dashboard 0912943 [origin/feature/admin-dashboard] Connect admin overview to Supabase
+  main                    8c68b09 [origin/main] Initial Commit

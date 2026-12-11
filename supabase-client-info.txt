@@ -1,0 +1,27 @@
+﻿js\config.js:5: * To use the real backend, paste your Supabase project values below.
+js\config.js:13:  SUPABASE_URL: 'https://lgfuaiouilbnixcfrfev.supabase.co',       // e.g. 'https://abcdefghijkl.supabase.co'
+js\config.js:14:  SUPABASE_ANON_KEY: 'sb_publishable_pyg11ndtE2tgGWLpnIs0iA_tOASvpuW'   // the anon (public) key, or a key starting with 'sb_publishable_'
+js\auth-service.js:3: *   ΓÇó Real mode (Supabase configured): email + password with email confirmation.
+js\auth-service.js:9:  const real = !!(cfg.SUPABASE_URL || cfg.SUPABASE_ANON_KEY);
+js\auth-service.js:10:  const SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+js\auth-service.js:13:  let client = null, initPromise = null, user = null;
+js\auth-service.js:17:    const url = String(cfg.SUPABASE_URL || ''), key = String(cfg.SUPABASE_ANON_KEY || '');
+js\auth-service.js:18:    if (!url || !key) throw new Error('Supabase is only partly configured. Fill in both SUPABASE_URL and SUPABASE_ANON_KEY in js/config.js, or clear both to use demo mode.');
+js\auth-service.js:19:    if (!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(url))
+js\auth-service.js:20:      throw new Error('SUPABASE_URL does not look like a Supabase project address.');
+js\auth-service.js:28:        if (e.message === 'SERVICE_ROLE') throw new Error('A service_role key was found in js/config.js. Remove it immediately, rotate it in Supabase, and use the anon key instead.');
+js\auth-service.js:34:    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+js\auth-service.js:38:      s.onload = () => (window.supabase && window.supabase.createClient ? resolve() : reject(new Error('The sign-in library loaded incorrectly.')));
+js\auth-service.js:76:      client.from('profiles').select('id, full_name, status, email_verified_at, created_at').eq('id', uid).maybeSingle(),
+js\auth-service.js:77:      client.from('user_roles').select('role').eq('user_id', uid)
+js\auth-service.js:81:    if (p.data.status === 'suspended') { await client.auth.signOut(); user = null; throw fail('This account is suspended.', 'suspended'); }
+js\auth-service.js:97:    mode: real ? 'supabase' : 'demo',
+js\auth-service.js:111:          client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+js\auth-service.js:114:          client.auth.onAuthStateChange((event) => {
+js\auth-service.js:118:          const { data, error } = await client.auth.getSession();
+js\auth-service.js:135:      const { data, error } = await client.auth.signUp({
+js\auth-service.js:154:      const { data, error } = await client.auth.signInWithPassword({ email, password });
+js\auth-service.js:163:      const { error } = await client.auth.resend({ type: 'signup', email, options: { emailRedirectTo: new URL('login.html?confirmed=1', location.href).href } });
+js\auth-service.js:171:      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: new URL('login.html?recovery=1', location.href).href });
+js\auth-service.js:179:      const { error } = await client.auth.updateUser({ password });
+js\auth-service.js:185:      if (real && client) { try { await client.auth.signOut(); } catch (e) { /* ignore: we still clear locally */ } }

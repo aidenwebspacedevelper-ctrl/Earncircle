@@ -13,6 +13,7 @@
   const NAV = {
     student: [
       ['dashboard.html', 'Dashboard', 'M3 11l9-8 9 8M5 10v11h14V10'],
+      ['campaign.html', 'Campaigns', 'M3 5h18v14H3zM3 10h18M8 5v5M16 5v5'],
       ['tasks.html', 'Tasks', 'M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2'],
       ['referrals.html', 'Referrals', 'M16 21v-2a4 4 0 0 0-8 0v2M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M19 8v6M16 11h6'],
       ['wallet.html', 'Wallet', 'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2M17 14h.01']

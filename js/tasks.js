@@ -60,8 +60,14 @@
       const camp = campaignMap.get(t.campaign_id);
       const sub = latestSubByTask.get(t.id) || null;
       const open = String(t.status || '').toLowerCase() === 'active';
+      const proofTypes = Array.isArray(t.proof_types) && t.proof_types.length
+        ? t.proof_types
+        : ['text'];
+
       return {
         ...t,
+        proofTypes,
+        requirements: t.requirements || {},
         campaignTitle: camp ? camp.title : 'Sponsored Campaign',
         sponsor: camp ? (camp.sponsor_name || camp.title || 'Sponsor') : 'Sponsor',
         open,
@@ -181,7 +187,7 @@
         <p class="small muted">${esc(t.description || '')}</p>
         <div class="meta">
           <span>${esc(t.sponsor)}</span>
-          ${t.max_completions ? `<span>Max ${esc(t.max_completions)}</span>` : ''}
+          <span>Proof: ${esc(t.proofTypes.join(', '))}</span>
         </div>
         <div class="foot row between">
           <span class="reward reward-big">${money(t.reward_kobo)}</span>
@@ -230,6 +236,7 @@
         </div>
         ${s.proofText ? `<p class="small muted">${esc(s.proofText)}</p>` : ''}
         ${s.proof_url ? `<p class="small"><a href="${esc(s.proof_url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(s.proof_url)}</a></p>` : ''}
+        ${s.proof_image_path ? `<p class="small muted">Screenshot attached ✓</p>` : ''}
         ${s.reviewNotes ? `<p class="small"><strong>Reviewer:</strong> ${esc(s.reviewNotes)}</p>` : ''}
         <div>
           <button class="btn btn-sm btn-ghost" type="button" data-open="${esc(s.task_id)}">
@@ -240,14 +247,50 @@
     `).join('')}</div>`;
   }
 
-  async function submitProof(taskId, proofText, proofUrl) {
-    const trimmedText = (proofText || '').trim();
-    const trimmedUrl = (proofUrl || '').trim();
-
-    if (trimmedText.length < 10) {
-      throw new Error('Describe what you did (at least 10 characters).');
+  async function uploadProofImage(client, taskId, file) {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      throw new Error('Only JPG, PNG, and WebP images are accepted.');
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Screenshot must not exceed 5 MB.');
     }
 
+    const extMap = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    const ext = extMap[file.type] || 'jpg';
+    const unique = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    const path = `${user.id}/${taskId}/${unique}.${ext}`;
+
+    const { error } = await client.storage
+      .from('task-proofs')
+      .upload(path, file, { contentType: file.type, upsert: false });
+
+    if (error) throw new Error('Image upload failed: ' + error.message);
+    return path;
+  }
+
+  async function submitProof(task, form) {
+    const requiresText = task.proofTypes.includes('text');
+    const requiresLink = task.proofTypes.includes('link');
+    const requiresImage = task.proofTypes.includes('image');
+
+    const trimmedText = (form.elements.proofText?.value || '').trim();
+    const trimmedUrl = (form.elements.proofUrl?.value || '').trim();
+    const imageFile = form.elements.proofImage?.files?.[0] || null;
+
+    if (requiresText && trimmedText.length < 10) {
+      throw new Error('Describe what you completed (at least 10 characters).');
+    }
+    if (!requiresText && trimmedText && trimmedText.length < 5) {
+      throw new Error('Notes must be at least 5 characters or left blank.');
+    }
+
+    if (requiresLink && !trimmedUrl) {
+      throw new Error('A proof link is required for this task.');
+    }
     if (trimmedUrl) {
       try {
         const parsed = new URL(trimmedUrl);
@@ -255,18 +298,72 @@
           throw new Error('Proof link must start with http:// or https://');
         }
       } catch {
-        throw new Error('Enter a valid proof link starting with https:// or leave it blank.');
+        throw new Error('Enter a valid proof link starting with https://');
       }
     }
 
+    if (requiresImage && !imageFile) {
+      throw new Error('Please upload a screenshot / image proof for this task.');
+    }
+
+    // Collect custom sponsor fields if configured
+    const customFields = Array.isArray(task.requirements?.custom_fields)
+      ? task.requirements.custom_fields
+      : [];
+    const proofData = {};
+    for (const label of customFields) {
+      const input = form.querySelector(`[data-custom-field="${CSS.escape(label)}"]`);
+      const val = (input?.value || '').trim();
+      if (!val) {
+        throw new Error(`Please fill in: ${label}`);
+      }
+      proofData[label] = val;
+    }
+
     const client = await getClient();
+    let imagePath = null;
+    if (imageFile) {
+      imagePath = await uploadProofImage(client, task.id, imageFile);
+    }
+
     const { error } = await client.rpc('submit_campaign_task', {
-      p_task_id: taskId,
-      p_proof_text: trimmedText,
-      p_proof_url: trimmedUrl || null
+      p_task_id: task.id,
+      p_proof_text: trimmedText || 'Submitted proof',
+      p_proof_url: trimmedUrl || null,
+      p_proof_image_path: imagePath,
+      p_proof_data: proofData
     });
 
     if (error) throw new Error(error.message);
+  }
+
+  function renderSponsorExtras(req) {
+    if (!req || typeof req !== 'object') return '';
+    const blocks = [];
+
+    if (req.promo_code) {
+      blocks.push(`
+        <div class="notice" style="margin:10px 0">
+          <strong>Required Code / Tag:</strong> <code>${esc(req.promo_code)}</code>
+          <div class="small muted">Include this exact code/tag as instructed by the sponsor.</div>
+        </div>
+      `);
+    }
+
+    if (req.badge_url) {
+      blocks.push(`
+        <div class="notice" style="margin:10px 0">
+          <strong>Sponsor Badge / Asset:</strong>
+          <a href="${esc(req.badge_url)}" target="_blank" rel="noopener noreferrer">Open / Download Asset</a>
+        </div>
+      `);
+    }
+
+    if (req.extra_notes) {
+      blocks.push(`<p class="small"><strong>Sponsor note:</strong> ${esc(req.extra_notes)}</p>`);
+    }
+
+    return blocks.join('');
   }
 
   function openTask(id) {
@@ -283,6 +380,13 @@
       const proofReq = t.proof_instructions
         ? `<p class="small muted"><strong>Proof requirements:</strong> ${esc(t.proof_instructions)}</p>`
         : '';
+
+      const requiresText = t.proofTypes.includes('text');
+      const requiresLink = t.proofTypes.includes('link');
+      const requiresImage = t.proofTypes.includes('image');
+      const customFields = Array.isArray(t.requirements?.custom_fields)
+        ? t.requirements.custom_fields
+        : [];
 
       let outcome = '';
       if (s) {
@@ -316,6 +420,7 @@
             <span class="reward">Reward: ${money(t.reward_kobo)}</span>
             <span>Sponsor: ${esc(t.sponsor)}</span>
           </div>
+          ${renderSponsorExtras(t.requirements)}
           <h3 style="margin-top:18px">Instructions</h3>
           <ol class="steps">${t.steps.map((step) => `<li>${esc(step)}</li>`).join('')}</ol>
           ${proofReq}
@@ -324,16 +429,43 @@
             <h3>Submit your proof</h3>
             <form id="submit-form" novalidate>
               <div class="form-error" role="alert" hidden></div>
+
+              ${customFields.map((label) => `
+                <label class="field">
+                  <span>${esc(label)}</span>
+                  <input data-custom-field="${esc(label)}" maxlength="200" required placeholder="Enter ${esc(label)}">
+                </label>
+              `).join('')}
+
+              ${requiresImage ? `
+                <label class="field">
+                  <span>Upload screenshot / image proof</span>
+                  <input name="proofImage" type="file" accept="image/jpeg,image/png,image/webp" required>
+                  <span class="hint">JPG, PNG, or WebP (max 5 MB).</span>
+                </label>
+                <div id="proof-preview-wrap" hidden style="margin-bottom:12px">
+                  <img id="proof-preview" alt="Selected proof preview" style="max-height:180px;border-radius:10px;border:1px solid var(--line,#e5e7eb)">
+                </div>
+              ` : ''}
+
+              ${requiresLink ? `
+                <label class="field">
+                  <span>Proof link</span>
+                  <input name="proofUrl" type="url" inputmode="url" maxlength="300" required placeholder="https://...">
+                  <span class="hint">Direct link to your post, clip, or profile.</span>
+                </label>
+              ` : `
+                <label class="field">
+                  <span>Proof link (optional)</span>
+                  <input name="proofUrl" type="url" inputmode="url" maxlength="300" placeholder="https://...">
+                </label>
+              `}
+
               <label class="field">
-                <span>Describe what you completed</span>
-                <textarea name="proofText" maxlength="1000" required placeholder="Explain how you completed the task..."></textarea>
-                <span class="hint">At least 10 characters. Do not share passwords or sensitive personal details.</span>
+                <span>${requiresText ? 'Describe what you completed' : 'Additional notes (optional)'}</span>
+                <textarea name="proofText" maxlength="1000" ${requiresText ? 'required' : ''} placeholder="Explain how you completed the task..."></textarea>
               </label>
-              <label class="field">
-                <span>Proof link (optional)</span>
-                <input name="proofUrl" type="url" inputmode="url" maxlength="300" placeholder="https://...">
-                <span class="hint">Link to your post, profile, or work if required.</span>
-              </label>
+
               <button class="btn btn-block" type="submit">Submit task</button>
             </form>
           ` : ''}
@@ -342,6 +474,19 @@
 
       const form = $('#submit-form', dlg);
       if (form) {
+        const imgInput = form.elements.proofImage;
+        if (imgInput) {
+          imgInput.addEventListener('change', () => {
+            const file = imgInput.files?.[0];
+            const wrap = $('#proof-preview-wrap', dlg);
+            const img = $('#proof-preview', dlg);
+            if (file && wrap && img) {
+              img.src = URL.createObjectURL(file);
+              wrap.hidden = false;
+            }
+          });
+        }
+
         form.addEventListener('submit', async (e) => {
           e.preventDefault();
           formError(form, '');
@@ -353,7 +498,7 @@
           }
 
           try {
-            await submitProof(t.id, form.elements.proofText.value, form.elements.proofUrl.value);
+            await submitProof(t, form);
             await loadStudentData();
             dlg.close();
             drawList();
@@ -404,6 +549,7 @@
 
       const params = new URLSearchParams(location.search);
       if (params.get('tab') === 'mine') tab = 'mine';
+      if (params.get('campaign')) campaignFilter = params.get('campaign');
 
       const subChips = ['all', 'pending', 'approved', 'rejected']
         .map((f) => `<button type="button" class="chip" data-sub="${f}" aria-pressed="${f === subFilter}">${f[0].toUpperCase() + f.slice(1)}</button>`)
