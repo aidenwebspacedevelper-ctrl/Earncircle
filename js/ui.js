@@ -80,8 +80,9 @@
       `<a href="${href}" ${href === page ? 'aria-current="page"' : ''}>${label}</a>`
     ).join('');
 
-    const brand = `<a class="brand" href="${home}"><img src="assets/logo.svg" alt="">EarnCircle</a>`;
+    const brand = `<a class="brand" href="${home}" aria-label="EarnCircle home"><img src="assets/logo.svg" alt="" width="36" height="36"><span class="brand-wordmark"><span class="brand-earn">Earn</span><span class="brand-circle">Circle</span></span></a>`;
 
+    const __ecPt = document.getElementById('ec-page-transition');
     document.body.innerHTML = `
       <a class="skip" href="#main">Skip to content</a>
 
@@ -113,6 +114,7 @@
       ${isAdmin ? '' : `<nav class="bottom-nav" aria-label="Main mobile">${links}</nav>`}
     `;
 
+    if (__ecPt) document.body.appendChild(__ecPt);
     $('.skip').addEventListener('click', (e) => {
       e.preventDefault();
       $('#main').focus();

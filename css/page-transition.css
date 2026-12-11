@@ -1,0 +1,156 @@
+/* EarnCircle page transition - shared across all pages */
+:root{
+  --ec-pt-navy: var(--navy, #12243A);
+  --ec-pt-emerald: var(--emerald, #10B981);
+  --ec-pt-mint: var(--mint, #D1FAE5);
+  --ec-pt-gold: var(--gold, #F5B942);
+  --ec-pt-bg: #FFFFFF;
+  --ec-pt-dur: 420ms;
+  --ec-pt-ease: cubic-bezier(.22,1,.36,1);
+}
+
+.ec-page-transition{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 40%, rgba(209,250,229,.75) 0%, rgba(255,255,255,0) 70%),
+    var(--ec-pt-bg);
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transition:opacity var(--ec-pt-dur) var(--ec-pt-ease), visibility 0s linear 0s;
+  /* failsafe: never get stuck if JS fails to load */
+  animation:ec-pt-failsafe .01ms linear 2800ms forwards;
+}
+.ec-page-transition[data-ec-pt-ready="1"]{ animation:none; }
+.ec-page-transition.is-hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity var(--ec-pt-dur) var(--ec-pt-ease), visibility 0s linear var(--ec-pt-dur);
+}
+.ec-page-transition.is-leaving{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transition:opacity 260ms var(--ec-pt-ease), visibility 0s linear 0s;
+}
+@keyframes ec-pt-failsafe{ to{ opacity:0; visibility:hidden; pointer-events:none; } }
+
+.ec-pt-inner{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+  transform:translateY(0) scale(1);
+  opacity:1;
+  transition:transform var(--ec-pt-dur) var(--ec-pt-ease), opacity var(--ec-pt-dur) var(--ec-pt-ease);
+}
+.ec-page-transition.is-hidden .ec-pt-inner{ transform:translateY(-6px) scale(.985); opacity:0; }
+.ec-page-transition.is-leaving .ec-pt-inner{ transform:translateY(0) scale(1); opacity:1; }
+
+.ec-pt-mark{ width:84px; height:84px; display:block; }
+.ec-pt-status{
+  margin:0;
+  font-family:var(--font-display,'Manrope','Inter',system-ui,sans-serif);
+  font-size:.8rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ec-pt-navy);
+  opacity:.66;
+}
+
+/* Reusable animated logo mark: gold dot orbits the exact SVG center (24,24) */
+.ec-logo-mark{ display:block; overflow:visible; }
+.ec-logo-anim .ec-orbit,
+.ec-logo-mark.ec-logo-anim .ec-orbit{
+  transform-box: fill-box;
+  transform-origin: 24px 24px; /* exact center of 48x48 viewBox */
+  animation: ec-orbit-spin 2.4s linear infinite;
+  will-change: transform;
+}
+@keyframes ec-orbit-spin{
+  from{ transform: rotate(0deg); }
+  to{ transform: rotate(360deg); }
+}
+
+/* Static marks (nav/footer/auth): crisp, no motion; dot stays on ring */
+.ec-logo-static .ec-orbit{ animation:none !important; transform:none !important; }
+
+/* Brand wordmark (Earn = navy, Circle = emerald) */
+.brand-wordmark{
+  font-family:var(--font-display,'Manrope','Inter',system-ui,sans-serif);
+  font-weight:800;
+  letter-spacing:-0.03em;
+  line-height:1;
+  white-space:nowrap;
+}
+.brand-wordmark .brand-earn{ color: var(--navy,#12243A); }
+.brand-wordmark .brand-circle{ color: var(--emerald,#10B981); }
+/* On dark surfaces keep "Earn" readable */
+.hero .brand-wordmark .brand-earn,
+.auth-side .brand-wordmark .brand-earn,
+.site-footer .brand-wordmark .brand-earn{ color:#F7FAF9; }
+.sidebar .brand-wordmark .brand-earn{ color: var(--navy,#12243A); }
+
+/* Homepage hero logo showcase */
+.hero-brand-showcase{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:14px;
+  margin:0 auto 24px;
+  padding:10px 0 6px;
+}
+.hero-logo-wrap{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:min(220px, 60vw);
+  aspect-ratio:1;
+  border-radius:50%;
+  background: radial-gradient(circle at 50% 45%, rgba(16,185,129,.18) 0%, rgba(16,185,129,.04) 52%, rgba(255,255,255,0) 72%);
+}
+.hero-logo{
+  width:min(168px, 46vw);
+  height:auto;
+  display:block;
+  filter: drop-shadow(0 18px 36px rgba(0,0,0,.18));
+}
+.hero-wordmark{
+  margin:0;
+  font-family:var(--font-display,'Manrope','Inter',system-ui,sans-serif);
+  font-size:clamp(2rem, 5vw, 3rem);
+  font-weight:800;
+  letter-spacing:-0.04em;
+  line-height:1;
+}
+.hero-wordmark .brand-earn{ color:#F7FAF9; }
+.hero-wordmark .brand-circle{ color:#6EE7B7; }
+.hero-brand-note{
+  margin:0;
+  font-size:.92rem;
+  color:#B7CBDD;
+  letter-spacing:.01em;
+}
+
+/* Reduced motion: pause orbit but keep gold dot cleanly positioned on the ring; transitions immediate */
+@media (prefers-reduced-motion: reduce){
+  .ec-page-transition,
+  .ec-page-transition.is-hidden,
+  .ec-page-transition.is-leaving,
+  .ec-pt-inner,
+  .ec-page-transition.is-hidden .ec-pt-inner{
+    transition-duration: 0.01ms !important;
+  }
+  .ec-logo-anim .ec-orbit,
+  .ec-logo-mark.ec-logo-anim .ec-orbit{
+    animation: none !important;
+    transform: rotate(0deg) !important; /* dot remains at top of orbit path */
+  }
+}
