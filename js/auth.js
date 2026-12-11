@@ -1,4 +1,4 @@
-/* Login and sign-up screens. Works with real Supabase auth, or the local demo store when Supabase is not configured. */
+/* Login and sign-up screens. Works with real Supabase auth, or the local store when Supabase is not configured. */
 (function () {
   const { $, formError } = EC.ui;
   const params = new URLSearchParams(location.search);
@@ -109,7 +109,7 @@
     const f = signup.elements;
     if (real) {
       const max = new Date(); max.setFullYear(max.getFullYear() - 18);
-      f.dateOfBirth.max = max.toISOString().slice(0, 10);          // browsers grey out under-18 dates
+      f.dateOfBirth.max = max.toISOString().slice(0, 10);
       EC.auth.init().then((user) => { if (user) go(user); }).catch((e) => formError(signup, e.message));
     } else {
       const ref = params.get('ref');
@@ -122,7 +122,7 @@
       const btn = signup.querySelector('[type=submit]');
       try {
         if (!real) {
-          if (!f.agree.checked) throw new Error('Please confirm that you understand this is a demo.');
+          if (!f.agree.checked) throw new Error('Please accept the terms to continue.');
           return go(EC.store.register({ name: f.fullName.value, email: f.email.value, refCode: f.refCode.value }));
         }
         if (f.password.value !== f.confirm.value) throw new Error('The two passwords do not match.');
@@ -149,7 +149,13 @@
     });
   }
 
-  $('#reset-demo').addEventListener('click', () => {
-    if (confirm('Reset the local demo data in this browser? This does not affect your real account.')) { EC.store.reset(); location.href = location.pathname; }
-  });
+  const resetBtn = $('#reset-demo');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (confirm('Clear local browser cache for this site? This does not affect your Supabase account.')) {
+        EC.store.reset();
+        location.href = location.pathname;
+      }
+    });
+  }
 })();
