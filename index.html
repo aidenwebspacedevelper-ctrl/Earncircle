@@ -1,12 +1,15 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>EarnCircle · Learn. Complete. Earn.</title>
-  <meta name="description" content="A student-focused platform for sponsored tasks and referral rewards in Naira (NGN).">
-  <meta name="theme-color" content="#0a1628">
+  <title>EarnCircle — Student opportunities, real rewards</title>
+  <meta name="description" content="EarnCircle connects Nigerian students with sponsored tasks and referral rewards. Complete real opportunities, get reviewed, and earn in Naira.">
+  <meta name="theme-color" content="#12243A">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/landing.css">
 </head>
@@ -14,115 +17,248 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header"><div class="wrap">
     <a class="brand" href="index.html"><img src="assets/logo.svg" alt="">EarnCircle</a>
-    <button class="btn btn-ghost btn-sm menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">☰ Menu</button>
+    <button class="btn btn-ghost btn-sm menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
-      <a href="#how">How it works</a><a href="#tasks">Tasks</a><a href="#referrals">Referrals</a><a href="#trust">Trust</a><a href="#faq">FAQ</a>
-      <a class="btn btn-ghost btn-sm" href="login.html">Log in</a><a class="btn btn-sm" href="signup.html">Sign up</a>
+      <a href="#how">How it works</a>
+      <a href="#tasks">Opportunities</a>
+      <a href="#referrals">Community</a>
+      <a href="#trust">Trust</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-ghost btn-sm" href="login.html">Log in</a>
+      <a class="btn btn-sm" href="signup.html">Get started</a>
     </nav>
   </div></header>
+
   <main id="main">
     <section class="hero"><div class="wrap">
-      <div>
-        <span class="eyebrow">STUDENT REWARDS · NIGERIA</span>
-        <h1>Learn. Complete. <em>Earn.</em></h1>
-        <p class="lead">Take on short sponsored activities, build useful skills and invite friends. Every task shows its reward and requirements up front, and every submission is reviewed by a person.</p>
-        <div class="actions"><a class="btn btn-lg" href="signup.html">Create a free account</a><a class="btn btn-lg btn-ghost" href="login.html">Log in</a></div>
-        <p class="hero-note"><span>Verified campaigns</span><span>NGN rewards</span><span>Admin-reviewed</span></p>
+      <div class="hero-copy reveal">
+        <span class="eyebrow">Student opportunities · Nigeria</span>
+        <h1>Earn through <em>opportunities.</em></h1>
+        <p class="lead">EarnCircle connects students with sponsored tasks, practical challenges, and referral rewards. Every opportunity shows the reward up front, and every submission is reviewed by a real person.</p>
+        <div class="actions">
+          <a class="btn btn-lg" href="signup.html">Create free account</a>
+          <a class="btn btn-lg btn-ghost" href="#how">See how it works</a>
+        </div>
+        <p class="hero-note" aria-label="Key points">
+          <span>Clear NGN rewards</span>
+          <span>Human-reviewed</span>
+          <span>Built for students</span>
+        </p>
+        <a class="hero-scroll" href="#how" aria-label="Scroll to how it works"><span class="line" aria-hidden="true"></span>Scroll</a>
       </div>
-      <div class="mock" aria-label="Example of the student dashboard">
-        <div class="top"><span>Wallet balance</span><span class="badge approved">NGN</span></div>
-        <div class="amount">₦4,500<small>AVAILABLE</small></div>
-        <ul>
-          <li><span>Build a one-week study plan</span><span class="badge approved">Approved</span></li>
-          <li><span>Campus snack habits survey</span><span class="badge approved">Approved</span></li>
-          <li><span>Screen-free study break</span><span class="badge pending">Pending</span></li>
-        </ul>
-        <div class="mock-float">Reviewed by an admin, never by you</div>
+
+      <div class="hero-visual reveal reveal-scale" style="--delay:120ms">
+        <div class="mock" aria-label="Example of the EarnCircle student dashboard">
+          <div class="top">
+            <span class="mock-label">Wallet balance</span>
+            <span class="badge nodot">NGN</span>
+          </div>
+          <div class="amount">₦<span data-count="4500" data-prefix="" data-suffix="">4,500</span><small>AVAILABLE</small></div>
+          <ul aria-label="Recent activity">
+            <li><span>Build a one-week study plan</span><span class="badge approved">Approved</span></li>
+            <li><span>Campus snack habits survey</span><span class="badge approved">Approved</span></li>
+            <li><span>Screen-free study challenge</span><span class="badge pending">In review</span></li>
+          </ul>
+          <div class="mock-meta">
+            <span><strong>₦1,200</strong>Pending</span>
+            <span><strong>3</strong>Completed</span>
+            <span><strong>2</strong>Referrals</span>
+          </div>
+        </div>
+        <div class="mock-float" aria-hidden="true"><b>Trust built in</b>Rewards are released only after admin review.</div>
       </div>
     </div></section>
 
     <section class="block" id="how"><div class="wrap">
-      <span class="kicker">How EarnCircle works</span>
-      <h2 class="section-title">From sign-up to reviewed in four steps</h2>
-      <div class="grid four">
-        <article class="card"><div class="step-num">1</div><h3>Create an account</h3><p>Sign up with your details and confirm your email to access student tasks.</p></article>
-        <article class="card"><div class="step-num">2</div><h3>Pick a task</h3><p>Filter by campaign or search and read the requirements and NGN reward.</p></article>
-        <article class="card"><div class="step-num">3</div><h3>Submit your proof</h3><p>Describe what you completed and add a link if needed. Your submission starts as pending.</p></article>
-        <article class="card"><div class="step-num">4</div><h3>Get reviewed</h3><p>An admin approves or rejects your submission with feedback, and your wallet updates.</p></article>
+      <div class="section-head reveal">
+        <span class="kicker">How it works</span>
+        <h2 class="section-title">A simple path from opportunity to reward.</h2>
+        <p class="section-lead">No guesswork. You see what to do, what it pays, and what happens after you submit.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step reveal" style="--delay:0ms">
+          <div class="step-num">01</div>
+          <div><h3>Create your account</h3><p>Sign up with your details and confirm your email to access student opportunities.</p></div>
+        </article>
+        <article class="step reveal" style="--delay:70ms">
+          <div class="step-num">02</div>
+          <div><h3>Choose an opportunity</h3><p>Browse sponsored tasks, read the instructions, and see the NGN reward before you start.</p></div>
+        </article>
+        <article class="step reveal" style="--delay:140ms">
+          <div class="step-num">03</div>
+          <div><h3>Submit your proof</h3><p>Share what you completed with a short note or link. Your submission moves into review.</p></div>
+        </article>
+        <article class="step reveal" style="--delay:210ms">
+          <div class="step-num">04</div>
+          <div><h3>Get reviewed and rewarded</h3><p>An admin checks the work, gives feedback when needed, and approved rewards reflect in your wallet.</p></div>
+        </article>
       </div>
     </div></section>
 
     <section class="block alt" id="tasks"><div class="wrap split">
-      <div>
-        <span class="kicker">Sponsored tasks</span>
-        <h2 class="section-title">Short activities with clear requirements</h2>
-        <p class="section-lead">Sponsors fund campaigns with a set budget. Each task lists what to do and the NGN reward before you start.</p>
-        <ul class="ticks"><li>Surveys, study challenges, digital skills and wellbeing activities</li><li>Clear task instructions and proof requirements</li><li>Status tracked as pending, approved or rejected</li></ul>
-        <div class="actions"><a class="btn" href="signup.html">Browse tasks</a></div>
+      <div class="split-copy reveal">
+        <span class="kicker">Sponsored opportunities</span>
+        <h2 class="section-title">Short tasks with clear expectations.</h2>
+        <p class="section-lead">Sponsors fund campaigns with real budgets. Each task tells you what to do, what proof is needed, and what you earn before you commit your time.</p>
+        <ul class="ticks">
+          <li>Surveys, study challenges, digital skills, and wellbeing activities.</li>
+          <li>Transparent instructions and proof requirements.</li>
+          <li>Status you can track: pending, approved, or rejected with feedback.</li>
+        </ul>
+        <div class="actions"><a class="btn" href="signup.html">Browse opportunities</a></div>
       </div>
-      <div class="panel">
-        <h3>What a task shows you</h3>
-        <ul class="ticks"><li>Title and short description</li><li>Step-by-step instructions</li><li>Proof requirements</li><li>NGN reward amount</li><li>Reviewer feedback after submission</li></ul>
+      <div class="visual-card reveal reveal-scale" style="--delay:100ms">
+        <span class="label">What you'll see before you start</span>
+        <ul class="task-preview">
+          <li>
+            <div><strong>Build a one-week study plan</strong><span class="desc">Create a realistic plan and share your completed schedule.</span><span class="tag">Study skills</span></div>
+            <span class="price">₦800</span>
+          </li>
+          <li>
+            <div><strong>Campus snack habits survey</strong><span class="desc">Answer a short sponsor survey about everyday student choices.</span><span class="tag">Survey</span></div>
+            <span class="price">₦500</span>
+          </li>
+          <li>
+            <div><strong>Share a digital safety tip</strong><span class="desc">Post a practical tip and submit a link as proof.</span><span class="tag">Digital skills</span></div>
+            <span class="price">₦1,000</span>
+          </li>
+        </ul>
       </div>
     </div></section>
 
-    <section class="block" id="referrals"><div class="wrap split">
-      <div class="panel">
-        <h3>How a referral qualifies</h3>
-        <ul class="ticks"><li>A friend signs up with your link</li><li>They complete a qualifying task</li><li>An admin approves it, and the referral is verified</li><li>Only then does the referral reward apply</li></ul>
-      </div>
-      <div>
-        <span class="kicker">Referral rewards</span>
-        <h2 class="section-title">Invite friends the honest way</h2>
-        <p class="section-lead">Every student gets a unique link. Joining alone earns nothing, so rewards follow real, verified activity.</p>
+    <section class="block" id="referrals"><div class="wrap split reverse">
+      <div class="split-copy reveal">
+        <span class="kicker">Grow together</span>
+        <h2 class="section-title">Invite friends. Reward real activity.</h2>
+        <p class="section-lead">Every student gets a unique referral link. Referrals count when your friends join and complete qualifying, verified activity — not just when they sign up.</p>
         <div class="actions"><a class="btn" href="signup.html">Get my referral link</a></div>
+      </div>
+      <div class="panel reveal" style="--delay:100ms">
+        <span class="panel-label">How a referral qualifies</span>
+        <h3>Fair rewards, built on real participation.</h3>
+        <ul class="checklist">
+          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>A friend signs up using your personal link.</span></li>
+          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span>They complete a qualifying task on EarnCircle.</span></li>
+          <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V7l-8-3-8 3v5c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span>An admin verifies the work, then the referral reward applies.</span></li>
+        </ul>
       </div>
     </div></section>
 
     <section class="block alt" id="benefits"><div class="wrap">
-      <span class="kicker">Benefits</span>
-      <h2 class="section-title">Built for students</h2>
-      <div class="grid three">
-        <article class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>Short and flexible</h3><p>Fit quick tasks around lectures, study sessions and exams.</p></article>
-        <article class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><h3>Skills that count</h3><p>Study, digital and wellbeing activities you can build on later.</p></article>
-        <article class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span><h3>Clear status tracking</h3><p>See pending, approved and rejected work at a glance.</p></article>
-        <article class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><h3>Works on your phone</h3><p>Designed mobile-first, with simple navigation across pages.</p></article>
-        <article class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><h3>Friends welcome</h3><p>Share your referral link with classmates easily.</p></article>
-        <article class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Clear review rules</h3><p>Every reward depends on honest work and admin review.</p></article>
+      <div class="section-head row-head reveal">
+        <div>
+          <span class="kicker">Why students choose EarnCircle</span>
+          <h2 class="section-title wide">Built around how students actually live.</h2>
+        </div>
+        <p class="section-lead">Practical opportunities you can fit between classes, with clear rules and a product that respects your time.</p>
+      </div>
+      <div class="benefits-grid">
+        <article class="benefit reveal" style="--delay:0ms">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <div><h3>Fits your schedule</h3><p>Short tasks you can complete between lectures, study sessions, or breaks.</p></div>
+        </article>
+        <article class="benefit reveal" style="--delay:60ms">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+          <div><h3>Skills you can use</h3><p>Opportunities that build study habits, digital confidence, and real-world awareness.</p></div>
+        </article>
+        <article class="benefit reveal" style="--delay:120ms">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>
+          <div><h3>Clear progress</h3><p>Track every submission from pending to approved with visible feedback.</p></div>
+        </article>
+        <article class="benefit reveal" style="--delay:0ms">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+          <div><h3>Made for your phone</h3><p>A clean mobile-first experience that works wherever you are.</p></div>
+        </article>
+        <article class="benefit reveal" style="--delay:60ms">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+          <div><h3>Better with friends</h3><p>Grow your circle and earn when your community participates for real.</p></div>
+        </article>
+        <article class="benefit reveal" style="--delay:120ms">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <div><h3>Honest by design</h3><p>No self-approvals, no vague rewards. Just clear rules and human review.</p></div>
+        </article>
       </div>
     </div></section>
 
     <section class="block trust" id="trust"><div class="wrap">
-      <span class="kicker">Trust and transparency</span>
-      <h2 class="section-title">How EarnCircle keeps things fair</h2>
-      <p class="section-lead">Clear rules for students and sponsors.</p>
-      <div class="grid three">
-        <article class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h3>Transparent NGN rewards</h3><p>Task rewards are shown up front in Naira and tracked in your wallet.</p></article>
-        <article class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>No self-approvals</h3><p>Students cannot approve their own work. Reviews are admin-only actions.</p></article>
-        <article class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></svg></span><h3>Clear feedback</h3><p>When a submission is rejected, reviewers include notes so you can improve.</p></article>
+      <div class="section-head reveal">
+        <span class="kicker">Trust & transparency</span>
+        <h2 class="section-title">A platform students and sponsors can trust.</h2>
+        <p class="section-lead">EarnCircle is built around verified work, visible rewards, and clear feedback at every step.</p>
+      </div>
+      <div class="trust-grid">
+        <article class="trust-item reveal" style="--delay:0ms">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <h3>Rewards shown in Naira</h3>
+          <p>Task rewards are displayed up front in NGN, so you know the value before you start.</p>
+        </article>
+        <article class="trust-item reveal" style="--delay:80ms">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+          <h3>Human review, every time</h3>
+          <p>Students cannot approve their own work. Submissions are reviewed by admins for fairness.</p>
+        </article>
+        <article class="trust-item reveal" style="--delay:160ms">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <h3>Feedback you can act on</h3>
+          <p>If a submission is rejected, you get a reason — so you know what to fix and can improve.</p>
+        </article>
       </div>
     </div></section>
 
     <section class="block" id="faq"><div class="wrap">
-      <span class="kicker">FAQ</span>
-      <h2 class="section-title">Questions, answered plainly</h2>
-      <div class="faq"><details><summary>How do rewards work?</summary><p>Approved task submissions record rewards in NGN on your student wallet and dashboard according to the task’s listed reward.</p></details><details><summary>How do sponsored tasks work?</summary><p>A sponsor funds a campaign with short activities such as surveys, study challenges and skill exercises. You complete one, submit proof, and an admin reviews it.</p></details><details><summary>Can I approve my own submission?</summary><p>No. New submissions start as pending, and only an admin can approve or reject them.</p></details><details><summary>How do referral rewards work?</summary><p>Signing up with a friend’s link earns nothing by itself. A referral reward applies only after qualifying activity is verified.</p></details><details><summary>Why was my submission rejected?</summary><p>Reviewers provide feedback explaining what was missing. You can update your proof and resubmit an eligible task.</p></details><details><summary>Where is my account stored?</summary><p>Your account, tasks, and submissions are managed through the backend database and authentication service.</p></details><details><summary>Are payouts available?</summary><p>Check your wallet and platform announcements for current payout and withdrawal availability.</p></details></div>
+      <div class="section-head reveal">
+        <span class="kicker">Questions</span>
+        <h2 class="section-title">Clear answers before you start.</h2>
+      </div>
+      <div class="faq reveal">
+        <details><summary>How do rewards work?</summary><p>Each task shows its NGN reward before you begin. When your submission is approved by an admin, the reward is recorded in your wallet.</p></details>
+        <details><summary>How do sponsored tasks work?</summary><p>Sponsors fund campaigns with short activities like surveys, study challenges, and skill exercises. You complete a task, submit proof, and an admin reviews it.</p></details>
+        <details><summary>Can I approve my own submission?</summary><p>No. Every submission starts as pending and can only be approved or rejected by an admin. This keeps rewards fair for everyone.</p></details>
+        <details><summary>How do referral rewards work?</summary><p>Sharing your link is just the first step. A referral reward applies only after your friend signs up and completes qualifying activity that gets verified.</p></details>
+        <details><summary>Why was my submission rejected?</summary><p>Reviewers include feedback explaining what was missing or unclear. You can use that feedback to improve and resubmit eligible tasks.</p></details>
+        <details><summary>Is EarnCircle available on my phone?</summary><p>Yes. EarnCircle is designed mobile-first, so you can browse tasks, submit proof, and track your wallet from your phone.</p></details>
+      </div>
     </div></section>
 
-    <section class="block" style="padding-top:0"><div class="wrap">
-      <div class="cta"><h2>Get started with EarnCircle</h2><p>Create a student account to browse active tasks or log in to continue where you left off.</p>
-        <div class="actions"><a class="btn btn-navy btn-lg" href="signup.html">Sign up</a><a class="btn btn-ghost btn-lg" href="login.html">Log in</a></div></div>
+    <section class="cta-band"><div class="wrap">
+      <div class="cta reveal">
+        <div>
+          <span class="kicker" style="color:#A7F3D0">Ready when you are</span>
+          <h2>Turn your effort into progress.</h2>
+          <p>Join EarnCircle to find opportunities, complete real tasks, and grow with a community of students earning the right way.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-navy btn-lg" href="signup.html">Create account</a>
+          <a class="btn btn-ghost btn-lg" href="login.html">Log in</a>
+        </div>
+      </div>
     </div></section>
   </main>
+
   <footer class="site-footer"><div class="wrap">
     <div class="foot-grid">
-      <div class="about"><a class="brand" href="index.html"><img src="assets/logo.svg" alt="">EarnCircle</a><p>A student-focused sponsored task and referral rewards platform.</p></div>
-      <div><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#tasks">Sponsored tasks</a></li><li><a href="#referrals">Referrals</a></li></ul></div>
-      <div><h3>Learn more</h3><ul><li><a href="#trust">Trust</a></li><li><a href="#faq">FAQ</a></li><li><a href="#benefits">Benefits</a></li></ul></div>
-      <div><h3>Account</h3><ul><li><a href="signup.html">Sign up</a></li><li><a href="login.html">Log in</a></li></ul></div>
+      <div class="about">
+        <a class="brand" href="index.html"><img src="assets/logo.svg" alt="">EarnCircle</a>
+        <p class="foot-tag">A student opportunity platform for sponsored tasks and verified rewards.</p>
+      </div>
+      <div><h3>Product</h3><ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#tasks">Opportunities</a></li>
+        <li><a href="#referrals">Referrals</a></li>
+      </ul></div>
+      <div><h3>Company</h3><ul>
+        <li><a href="#trust">Trust &amp; safety</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#benefits">Why EarnCircle</a></li>
+      </ul></div>
+      <div><h3>Account</h3><ul>
+        <li><a href="signup.html">Sign up</a></li>
+        <li><a href="login.html">Log in</a></li>
+      </ul></div>
     </div>
-    <p class="legal">© EarnCircle. Task rewards and referral terms are subject to review and platform rules; nothing here is a guaranteed income promise.</p>
+    <p class="legal">© EarnCircle. Task rewards and referral terms are subject to review and platform rules. EarnCircle does not promise guaranteed income.</p>
   </div></footer>
   <script src="js/landing.js"></script>
+  <script src="js/motion.js"></script>
 </body>
 </html>
