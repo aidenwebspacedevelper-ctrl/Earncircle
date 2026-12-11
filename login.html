@@ -17,17 +17,18 @@
 <body>
 <div id="ec-page-transition" class="ec-page-transition" role="status" aria-live="polite" aria-label="Loading page">
   <div class="ec-pt-inner" aria-hidden="true">
-    <svg class="ec-pt-mark ec-logo-anim" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="84" height="84" focusable="false">
-      <circle cx="24" cy="24" r="22" fill="#10B981"/>
-      <circle cx="24" cy="24" r="14.5" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.92"/>
-      <path d="M24 9.5 A14.5 14.5 0 0 1 38.5 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.98"/>
-      <g fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 31 L18 17 L30 31 L30 17"/>
-        <path d="M15.5 22 L32.5 22"/>
-        <path d="M15.5 26 L32.5 26"/>
+    <svg class="ec-logo ec-pt-mark is-orbiting" width="84" height="84" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <circle cx="100" cy="100" r="96" fill="#10B981" />
+      <g class="ec-logo__orbit">
+        <path d="M 149.5 149.5 A 70 70 0 1 1 163.4 129.6" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" />
+        <circle cx="136.8" cy="147.1" r="10.5" fill="#F5B942" />
       </g>
-      <g class="ec-orbit" style="transform-origin:24px 24px">
-        <circle cx="24" cy="9.5" r="2.4" fill="#F5B942"/>
+      <g fill="#FFFFFF">
+        <rect x="74" y="68" width="15" height="64" rx="1.5" />
+        <rect x="111" y="68" width="15" height="64" rx="1.5" />
+        <polygon points="74,68 89,68 126,132 111,132" />
+        <rect x="65" y="90" width="70" height="8" rx="1.5" />
+        <rect x="65" y="103" width="70" height="8" rx="1.5" />
       </g>
     </svg>
     <p class="ec-pt-status">Loading</p>
@@ -90,4 +91,5 @@
   <script src="js/page-transition.js"></script>
 </body>
 </html>
+
 

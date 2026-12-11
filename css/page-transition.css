@@ -1,4 +1,4 @@
-/* EarnCircle page transition - shared across all pages */
+﻿/* EarnCircle page transition - shared across all pages */
 :root{
   --ec-pt-navy: var(--navy, #12243A);
   --ec-pt-emerald: var(--emerald, #10B981);
@@ -9,6 +9,30 @@
   --ec-pt-ease: cubic-bezier(.22,1,.36,1);
 }
 
+/* ===== Reusable SVG logo (exact design + orbit) ===== */
+.ec-logo{
+  display:inline-block;
+  flex-shrink:0;
+  vertical-align:middle;
+  overflow:visible;
+}
+.ec-logo__orbit{
+  transform-box:view-box;
+  transform-origin:100px 100px; /* exact center of 200x200 viewBox */
+  will-change:transform;
+}
+.ec-logo.is-orbiting .ec-logo__orbit{
+  animation:ec-orbit 3.6s linear infinite;
+}
+@keyframes ec-orbit{
+  from{ transform:rotate(0deg); }
+  to{ transform:rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce){
+  .ec-logo.is-orbiting .ec-logo__orbit{ animation:none; }
+}
+
+/* ===== Page transition overlay ===== */
 .ec-page-transition{
   position:fixed;
   inset:0;
@@ -63,23 +87,6 @@
   color:var(--ec-pt-navy);
   opacity:.66;
 }
-
-/* Reusable animated logo mark: gold dot orbits the exact SVG center (24,24) */
-.ec-logo-mark{ display:block; overflow:visible; }
-.ec-logo-anim .ec-orbit,
-.ec-logo-mark.ec-logo-anim .ec-orbit{
-  transform-box: fill-box;
-  transform-origin: 24px 24px; /* exact center of 48x48 viewBox */
-  animation: ec-orbit-spin 2.4s linear infinite;
-  will-change: transform;
-}
-@keyframes ec-orbit-spin{
-  from{ transform: rotate(0deg); }
-  to{ transform: rotate(360deg); }
-}
-
-/* Static marks (nav/footer/auth): crisp, no motion; dot stays on ring */
-.ec-logo-static .ec-orbit{ animation:none !important; transform:none !important; }
 
 /* Brand wordmark (Earn = navy, Circle = emerald) */
 .brand-wordmark{
@@ -139,7 +146,6 @@
   letter-spacing:.01em;
 }
 
-/* Reduced motion: pause orbit but keep gold dot cleanly positioned on the ring; transitions immediate */
 @media (prefers-reduced-motion: reduce){
   .ec-page-transition,
   .ec-page-transition.is-hidden,
@@ -147,10 +153,5 @@
   .ec-pt-inner,
   .ec-page-transition.is-hidden .ec-pt-inner{
     transition-duration: 0.01ms !important;
-  }
-  .ec-logo-anim .ec-orbit,
-  .ec-logo-mark.ec-logo-anim .ec-orbit{
-    animation: none !important;
-    transform: rotate(0deg) !important; /* dot remains at top of orbit path */
   }
 }
