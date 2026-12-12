@@ -379,6 +379,14 @@
                         ${badge(status)}
                         <div class="row">
                           ${taskStatusButtons(t)}
+                          <button
+                            class="btn btn-sm btn-danger"
+                            type="button"
+                            data-delete-task="${esc(t.id)}"
+                            data-task-title="${esc(t.title)}"
+                          >
+                            Delete
+                          </button>
                         </div>
                       </div>
                     </li>
@@ -697,6 +705,15 @@
         </button>
       `);
     }
+
+    actions.push(`
+      <button type="button" class="btn btn-sm btn-danger"
+        data-campaign-action="delete"
+        data-campaign-id="${esc(campaign.id)}"
+        data-campaign-title="${esc(campaign.title)}">
+        Delete campaign
+      </button>
+    `);
 
     return actions.join('');
   }
@@ -1363,6 +1380,50 @@
     return true;
   }
 
+  async function deleteTask(client, taskId, taskTitle) {
+    const confirmed = window.confirm(
+      `Delete task "${taskTitle}"? This cannot be undone.`
+    );
+    if (!confirmed) return false;
+
+    const { count, error: countError } = await client
+      .from('task_submissions')
+      .select('id', { count: 'exact', head: true })
+      .eq('task_id', taskId);
+
+    if (countError) throw new Error(countError.message);
+
+    if ((count || 0) > 0) {
+      throw new Error(
+        `Cannot delete "${taskTitle}" because ${count} submission(s) already exist. Pause or close it instead.`
+      );
+    }
+
+    const { error } = await client
+      .from('campaign_tasks')
+      .delete()
+      .eq('id', taskId);
+
+    if (error) throw new Error(error.message);
+
+    return true;
+  }
+
+async function deleteCampaign(client, campaignId, campaignTitle) {
+  const confirmed = window.confirm(
+    `Delete campaign "${campaignTitle}"? This cannot be undone.`
+  );
+  if (!confirmed) return false;
+
+  const { error } = await client
+    .from('campaigns')
+    .delete()
+    .eq('id', campaignId);
+
+  if (error) throw new Error(error.message);
+
+  return true;
+}
   async function runCampaignAction(client, action, campaignId) {
     const statusMap = {
       activate: 'active',
@@ -2126,6 +2187,7 @@
         const t = e.target.closest('[data-tab]');
         const d = e.target.closest('[data-decide]');
         const taskStatusBtn = e.target.closest('[data-task-status]');
+        const deleteTaskBtn = e.target.closest('[data-delete-task]');
         const tx = e.target.closest('[data-tx]');
         const wdChip = e.target.closest('[data-wd]');
         const wdActionBtn = e.target.closest('[data-wd-action]');
@@ -2172,6 +2234,19 @@
             if (changed) {
               await draw();
               toast(`Task marked as ${newStatus}.`);
+            }
+            return;
+          }
+
+          if (deleteTaskBtn) {
+            const taskId = deleteTaskBtn.dataset.deleteTask;
+            const taskTitle = deleteTaskBtn.dataset.taskTitle || 'this task';
+            const client = await getClient();
+            const deleted = await deleteTask(client, taskId, taskTitle);
+
+            if (deleted) {
+              await draw();
+              toast('Task deleted.');
             }
             return;
           }
@@ -2223,6 +2298,18 @@
               if (changed) {
                 await draw();
                 toast('Campaign status updated.');
+              }
+              return;
+            }
+
+            if (action === 'delete') {
+              const campaignTitle = campaignButton.dataset.campaignTitle || 'this campaign';
+              const deleted = await deleteCampaign(client, campaignId, campaignTitle);
+
+              if (deleted) {
+                if (draw.editingId === campaignId) draw.editingId = null;
+                await draw();
+                toast('Campaign deleted.');
               }
               return;
             }
@@ -2285,3 +2372,4 @@
     }
   });
 })();
+f

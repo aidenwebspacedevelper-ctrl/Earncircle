@@ -211,7 +211,6 @@
     write(data);
   }
 
-
   function toggleTask(taskId) {
     requireRole('admin');
     const data = read();
@@ -220,6 +219,29 @@
     t.active = !t.active;
     write(data);
     return t.active;
+  }
+
+  function deleteTask(taskId) {
+    requireRole('admin');
+    const data = read();
+    const idx = data.tasks.findIndex((x) => x.id === taskId);
+    if (idx === -1) throw new Error('Task not found.');
+    const hasSubmissions = data.submissions.some((s) => s.taskId === taskId);
+    if (hasSubmissions) throw new Error('Cannot delete a task that has submissions.');
+    data.tasks.splice(idx, 1);
+    write(data);
+  }
+
+  function deleteCampaign(campaignId) {
+    requireRole('admin');
+    const data = read();
+    const idx = data.campaigns.findIndex((c) => c.id === campaignId);
+    if (idx === -1) throw new Error('Campaign not found.');
+    const taskIds = data.tasks.filter((t) => t.campaignId === campaignId).map((t) => t.id);
+    data.tasks = data.tasks.filter((t) => t.campaignId !== campaignId);
+    data.submissions = data.submissions.filter((s) => !taskIds.includes(s.taskId));
+    data.campaigns.splice(idx, 1);
+    write(data);
   }
 
   /* Read-only views for the admin console (admin role required). */
@@ -259,7 +281,8 @@
 
   EC.store = {
     read, currentUser, login, logout, register, referralsFor, summaryFor, campaignStats,
-    tasksFor, submitTask, review, createTask, toggleTask, adminData, reset,
+    tasksFor, submitTask, review, createTask, toggleTask, deleteTask, deleteCampaign,
+    adminData, reset,
     get persistent() { return persistent; }
   };
 })();
