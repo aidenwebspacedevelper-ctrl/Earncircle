@@ -13,7 +13,7 @@
   async function loadDashboardData(userId) {
     const client = await EC.auth.getClient();
 
-    const [tasksRes, campaignsRes, subsRes] = await Promise.all([
+    const [tasksRes, campaignsRes, subsRes, refsRes] = await Promise.all([
       client
         .from('campaign_tasks')
         .select('id,campaign_id,title,description,reward_kobo,status,created_at')
@@ -28,16 +28,23 @@
         .from('task_submissions')
         .select('*')
         .eq('user_id', userId)
-        .order('created_at', { ascending: false })
+        .order('created_at', { ascending: false }),
+
+      client
+        .from('referrals')
+        .select('id,referrer_id,invitee_id,status,reward_kobo,created_at,verified_at')
+        .eq('referrer_id', userId)
     ]);
 
     if (tasksRes.error) throw new Error(tasksRes.error.message);
     if (campaignsRes.error) throw new Error(campaignsRes.error.message);
     if (subsRes.error) throw new Error(subsRes.error.message);
+    if (refsRes.error) throw new Error(refsRes.error.message);
 
     const tasks = tasksRes.data || [];
     const campaigns = campaignsRes.data || [];
     const submissions = subsRes.data || [];
+    const referrals = refsRes.data || [];
 
     const taskMap = new Map(tasks.map((t) => [t.id, t]));
     const campMap = new Map(campaigns.map((c) => [c.id, c]));
@@ -86,6 +93,14 @@
     const rejectedCount = activity.filter((a) => a.status === 'rejected').length;
     const completedCount = activity.filter((a) => a.status === 'approved').length;
 
+    const referralInvitedCount = referrals.length;
+    const verifiedReferrals = referrals.filter((r) => r.status === 'verified');
+    const referralVerifiedCount = verifiedReferrals.length;
+    const referralEarnedKobo = verifiedReferrals.reduce(
+      (sum, r) => sum + Number(r.reward_kobo || 0),
+      0
+    );
+
     return {
       availableKobo: approvedKobo,
       approvedKobo,
@@ -93,7 +108,10 @@
       completedCount,
       rejectedCount,
       openTasks,
-      activity
+      activity,
+      referralInvitedCount,
+      referralVerifiedCount,
+      referralEarnedKobo
     };
   }
 
@@ -164,7 +182,7 @@
           ${stat('Approved earnings', money(s.approvedKobo), 'APPROVED', 'wallet.html', 'accent')}
           ${stat('Pending earnings', money(s.pendingKobo), 'IN REVIEW', 'wallet.html', 'warn')}
           ${stat('Completed tasks', num(s.completedCount), 'APPROVED', 'tasks.html?tab=mine')}
-          ${stat('Referrals', '0', '0 VERIFIED', 'referrals.html')}
+          ${stat('Referrals', num(s.referralInvitedCount), `${num(s.referralVerifiedCount)} VERIFIED`, 'referrals.html')}
         </section>
 
         <div class="columns">
@@ -213,11 +231,11 @@
 
             <section class="card">
               <div class="section-h"><h2>Referrals</h2><a class="link-more" href="referrals.html">Open</a></div>
-              <p class="small muted">Referral tracking will connect once backend referral records are enabled.</p>
+              <p class="small muted">Share your referral code and earn when invited students get approved.</p>
               <div class="stats three" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-                <div><span class="small muted">Invited</span><br><strong>0</strong></div>
-                <div><span class="small muted">Verified</span><br><strong>0</strong></div>
-                <div><span class="small muted">Earned</span><br><strong>${esc(money(0))}</strong></div>
+                <div><span class="small muted">Invited</span><br><strong>${num(s.referralInvitedCount)}</strong></div>
+                <div><span class="small muted">Verified</span><br><strong>${num(s.referralVerifiedCount)}</strong></div>
+                <div><span class="small muted">Earned</span><br><strong>${esc(money(s.referralEarnedKobo))}</strong></div>
               </div>
             </section>
           </div>

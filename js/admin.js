@@ -110,15 +110,57 @@
     `;
   }
 
-  function renderProofData(proofData) {
-    if (!proofData || typeof proofData !== 'object') return '';
-    const entries = Object.entries(proofData);
-    if (!entries.length) return '';
+  function extractProofDetails(submission) {
+    const rawProof = submission?.proof;
+    const proofObj =
+      rawProof && typeof rawProof === 'object' && !Array.isArray(rawProof)
+        ? rawProof
+        : {};
+
+    const proofText =
+      proofObj.text ??
+      proofObj.written_text ??
+      submission.proof_text ??
+      submission.submission_text ??
+      submission.note ??
+      (typeof rawProof === 'string' ? rawProof : '');
+
+    const proofUrl =
+      proofObj.url ??
+      proofObj.link ??
+      proofObj.proof_url ??
+      submission.proof_url ??
+      submission.link_url ??
+      '';
+
+    const extraProofEntries = Object.entries(proofObj).filter(
+      ([k, v]) => !['text', 'written_text', 'url', 'link', 'proof_url'].includes(k) && v != null && v !== ''
+    );
+
+    const rawData = submission?.proof_data;
+    const dataObj =
+      rawData && typeof rawData === 'object' && !Array.isArray(rawData)
+        ? rawData
+        : {};
+
+    const extraDataEntries = Object.entries(dataObj).filter(
+      ([, v]) => v != null && v !== ''
+    );
+
+    return {
+      proofText: String(proofText || '').trim(),
+      proofUrl: String(proofUrl || '').trim(),
+      extraEntries: [...extraProofEntries, ...extraDataEntries]
+    };
+  }
+
+  function renderProofExtra(entries) {
+    if (!entries || !entries.length) return '';
 
     return `
       <div class="notice" style="margin:8px 0">
         ${entries.map(([k, v]) => `
-          <div class="small"><strong>${esc(k)}:</strong> ${esc(String(v ?? ''))}</div>
+          <div class="small"><strong>${esc(String(k))}:</strong> ${esc(typeof v === 'object' ? JSON.stringify(v) : String(v))}</div>
         `).join('')}
       </div>
     `;
@@ -154,8 +196,7 @@
             const student = profileMap.get(s.user_id);
             const task = taskMap.get(s.task_id);
             const rewardKobo = s.reward_kobo ?? task?.reward_kobo ?? 0;
-            const proofText = s.proof_text || s.submission_text || s.note || '';
-            const proofUrl = s.proof_url || s.link_url || '';
+            const { proofText, proofUrl, extraEntries } = extractProofDetails(s);
             const proofImage = s.proof_image_path || s.image_path || '';
             const signedUrl = proofImage ? signedUrls.get(proofImage) : '';
             const reviewNotes = s.review_notes || s.rejection_reason || s.feedback || '';
@@ -173,7 +214,7 @@
                   <strong>${money(rewardKobo)}</strong>
                 </p>
 
-                ${renderProofData(s.proof_data)}
+                ${renderProofExtra(extraEntries)}
 
                 ${proofText
                   ? `<p class="quote">${esc(proofText)}</p>`
@@ -197,6 +238,11 @@
                         </a>
                       </div>`
                     : `<p class="small muted">Proof image file: <code>${esc(proofImage)}</code></p>`
+                  : ''
+                }
+
+                ${!proofText && !proofUrl && !proofImage && !extraEntries.length
+                  ? `<p class="small muted">No proof content was attached to this submission.</p>`
                   : ''
                 }
 
@@ -1409,21 +1455,22 @@
     return true;
   }
 
-async function deleteCampaign(client, campaignId, campaignTitle) {
-  const confirmed = window.confirm(
-    `Delete campaign "${campaignTitle}"? This cannot be undone.`
-  );
-  if (!confirmed) return false;
+  async function deleteCampaign(client, campaignId, campaignTitle) {
+    const confirmed = window.confirm(
+      `Delete campaign "${campaignTitle}"? This cannot be undone.`
+    );
+    if (!confirmed) return false;
 
-  const { error } = await client
-    .from('campaigns')
-    .delete()
-    .eq('id', campaignId);
+    const { error } = await client
+      .from('campaigns')
+      .delete()
+      .eq('id', campaignId);
 
-  if (error) throw new Error(error.message);
+    if (error) throw new Error(error.message);
 
-  return true;
-}
+    return true;
+  }
+
   async function runCampaignAction(client, action, campaignId) {
     const statusMap = {
       activate: 'active',
@@ -2372,4 +2419,3 @@ async function deleteCampaign(client, campaignId, campaignTitle) {
     }
   });
 })();
-f

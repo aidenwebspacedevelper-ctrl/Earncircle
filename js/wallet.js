@@ -25,7 +25,7 @@
   async function loadWalletData(userId) {
     const client = await EC.auth.getClient();
 
-    const [subsRes, tasksRes, profileRes, availRes, wdRes] = await Promise.all([
+    const [subsRes, tasksRes, profileRes, availRes, wdRes, refsRes] = await Promise.all([
       client
         .from('task_submissions')
         .select('*')
@@ -48,13 +48,35 @@
         .from('withdrawals')
         .select('*')
         .eq('user_id', userId)
+        .order('created_at', { ascending: false }),
+
+      client
+        .from('referrals')
+        .select('id,invitee_id,status,reward_kobo,created_at,verified_at')
+        .eq('referrer_id', userId)
         .order('created_at', { ascending: false })
     ]);
 
     if (subsRes.error) throw new Error(subsRes.error.message);
     if (tasksRes.error) throw new Error(tasksRes.error.message);
+    if (refsRes.error) throw new Error(refsRes.error.message);
 
     const taskMap = new Map((tasksRes.data || []).map((t) => [t.id, t]));
+
+    const referrals = refsRes.data || [];
+    const inviteeIds = [...new Set(referrals.map((r) => r.invitee_id).filter(Boolean))];
+    let inviteeMap = new Map();
+
+    if (inviteeIds.length > 0) {
+      const inviteesRes = await client
+        .from('profiles')
+        .select('id,full_name')
+        .in('id', inviteeIds);
+
+      if (!inviteesRes.error && inviteesRes.data) {
+        inviteeMap = new Map(inviteesRes.data.map((p) => [p.id, p]));
+      }
+    }
 
     const taskEntries = (subsRes.data || []).map((s) => {
       const task = taskMap.get(s.task_id);
@@ -69,6 +91,19 @@
       };
     });
 
+    const referralEntries = referrals.map((r) => {
+      const inv = inviteeMap.get(r.invitee_id);
+      const isVerified = r.status === 'verified';
+      return {
+        id: `ref-${r.id}`,
+        date: r.verified_at || r.created_at,
+        title: `Referral bonus · ${inv?.full_name || 'Invited student'}`,
+        type: 'Referral reward',
+        status: isVerified ? 'approved' : 'pending',
+        rewardKobo: Number(r.reward_kobo || 0)
+      };
+    });
+
     const withdrawalEntries = (wdRes.data || []).map((w) => ({
       id: w.id,
       date: w.reviewed_at || w.created_at,
@@ -78,13 +113,19 @@
       rewardKobo: Number(w.amount_kobo || 0)
     }));
 
-    const entries = [...taskEntries, ...withdrawalEntries].sort(
+    const entries = [...taskEntries, ...referralEntries, ...withdrawalEntries].sort(
       (a, b) => new Date(b.date) - new Date(a.date)
     );
 
-    const approvedKobo = taskEntries
+    const taskApprovedKobo = taskEntries
       .filter((e) => e.status === 'approved')
       .reduce((sum, e) => sum + e.rewardKobo, 0);
+
+    const referralApprovedKobo = referrals
+      .filter((r) => r.status === 'verified')
+      .reduce((sum, r) => sum + Number(r.reward_kobo || 0), 0);
+
+    const approvedKobo = taskApprovedKobo + referralApprovedKobo;
 
     const pendingKobo = taskEntries
       .filter((e) => e.status === 'pending')
@@ -97,6 +138,7 @@
     return {
       availableKobo,
       approvedKobo,
+      referralApprovedKobo,
       pendingKobo,
       profile: profileRes.data || {},
       entries
@@ -140,7 +182,7 @@
 
         view.innerHTML = `
           <div class="page-head">
-            <div><h1>Wallet</h1><p class="muted">Track approved and pending task rewards in Naira (NGN).</p></div>
+            <div><h1>Wallet</h1><p class="muted">Track approved and pending task and referral rewards in Naira (NGN).</p></div>
             <span class="badge neutral">LIVE</span>
           </div>
           <div class="columns">
@@ -149,6 +191,7 @@
               <div class="amount">${esc(money(summary.availableKobo))}</div>
               <div class="small">
                 Total earned: <strong>${esc(money(summary.approvedKobo))}</strong> ·
+                Referrals: <strong>${esc(money(summary.referralApprovedKobo))}</strong> ·
                 In review: <strong>${esc(money(summary.pendingKobo))}</strong>
               </div>
             </section>
