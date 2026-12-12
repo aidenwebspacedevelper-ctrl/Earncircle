@@ -10,6 +10,24 @@
     }).format(amount);
   };
 
+  function resolveCoverUrl(client, coverImagePath) {
+    if (!coverImagePath) return '';
+    const raw = String(coverImagePath).trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+
+    const cleanPath = raw
+      .replace(/^\/+/, '')
+      .replace(/^campaign-covers\/+/, '');
+
+    if (!cleanPath) return '';
+    const { data } = client.storage
+      .from('campaign-covers')
+      .getPublicUrl(cleanPath);
+
+    return data?.publicUrl || '';
+  }
+
   async function loadCampaignsData() {
     const client = await EC.auth.getClient();
 
@@ -41,25 +59,12 @@
       tasksByCamp.set(t.campaign_id, list);
     }
 
-    const campaigns = await Promise.all(
-      (campRes.data || []).map(async (c) => {
-        let coverUrl = '';
-        if (c.cover_image_path) {
-          const { data } = client.storage
-            .from('campaign-covers')
-            .getPublicUrl(c.cover_image_path);
-          coverUrl = data?.publicUrl || '';
-        }
-        return {
-          ...c,
-          coverUrl,
-          pool: poolMap.get(c.id) || null,
-          tasks: tasksByCamp.get(c.id) || []
-        };
-      })
-    );
-
-    return campaigns;
+    return (campRes.data || []).map((c) => ({
+      ...c,
+      coverUrl: resolveCoverUrl(client, c.cover_image_path),
+      pool: poolMap.get(c.id) || null,
+      tasks: tasksByCamp.get(c.id) || []
+    }));
   }
 
   page({
@@ -127,6 +132,9 @@
                     <img
                       src="${esc(c.coverUrl)}"
                       alt="${esc(c.title)}"
+                      loading="lazy"
+                      onerror="this.closest('.campaign-cover-wrap')?.remove()"
+                      class="campaign-cover-wrap"
                       style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:12px"
                     >
                   ` : ''}

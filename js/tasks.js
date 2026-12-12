@@ -31,6 +31,16 @@
     return await EC.auth.getClient();
   }
 
+  function resolveCampaignCoverUrl(client, coverImagePath) {
+    if (!coverImagePath) return '';
+    const trimmed = String(coverImagePath).trim();
+    if (!trimmed) return '';
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    const cleanPath = trimmed.replace(/^campaign-covers\//, '');
+    const { data } = client.storage.from('campaign-covers').getPublicUrl(cleanPath);
+    return data?.publicUrl || '';
+  }
+
   function normalizeInstructions(raw) {
     if (Array.isArray(raw)) {
       return raw.map((x) => String(x).trim()).filter(Boolean);
@@ -69,6 +79,7 @@
         proofTypes,
         requirements: t.requirements || {},
         campaignTitle: camp ? camp.title : 'Sponsored Campaign',
+        campaignCoverUrl: camp ? (camp.coverUrl || '') : '',
         sponsor: camp ? (camp.sponsor_name || camp.title || 'Sponsor') : 'Sponsor',
         open,
         submission: sub,
@@ -89,7 +100,7 @@
 
       client
         .from('campaigns')
-        .select('id,title,sponsor_name,status'),
+        .select('id,title,sponsor_name,cover_image_path,status'),
 
       client
         .from('task_submissions')
@@ -102,9 +113,14 @@
     if (campaignsRes.error) throw new Error(campaignsRes.error.message);
     if (subsRes.error) throw new Error(subsRes.error.message);
 
+    const campaigns = (campaignsRes.data || []).map((c) => ({
+      ...c,
+      coverUrl: resolveCampaignCoverUrl(client, c.cover_image_path)
+    }));
+
     state = {
       tasks: tasksRes.data || [],
-      campaigns: campaignsRes.data || [],
+      campaigns,
       submissions: subsRes.data || []
     };
   }
@@ -179,6 +195,14 @@
     host.className = 'task-grid';
     host.innerHTML = list.map((t) => `
       <article class="card task">
+        ${t.campaignCoverUrl ? `
+          <img
+            src="${esc(t.campaignCoverUrl)}"
+            alt="${esc(t.campaignTitle)} cover"
+            loading="lazy"
+            style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:10px"
+          >
+        ` : ''}
         <div class="row between">
           <span class="badge neutral">${esc(t.campaignTitle)}</span>
           ${statusBadge(t)}
@@ -306,7 +330,6 @@
       throw new Error('Please upload a screenshot / image proof for this task.');
     }
 
-    // Collect custom sponsor fields if configured
     const customFields = Array.isArray(task.requirements?.custom_fields)
       ? task.requirements.custom_fields
       : [];
@@ -415,6 +438,13 @@
           ${closeBtn}
         </div>
         <div class="dialog-body">
+          ${t.campaignCoverUrl ? `
+            <img
+              src="${esc(t.campaignCoverUrl)}"
+              alt="${esc(t.campaignTitle)} cover"
+              style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px"
+            >
+          ` : ''}
           <p style="margin-top:12px">${esc(t.description || '')}</p>
           <div class="meta" style="margin-bottom:6px">
             <span class="reward">Reward: ${money(t.reward_kobo)}</span>
