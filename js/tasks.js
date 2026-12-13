@@ -69,7 +69,9 @@
     return (state.tasks || []).map((t) => {
       const camp = campaignMap.get(t.campaign_id);
       const sub = latestSubByTask.get(t.id) || null;
-      const open = String(t.status || '').toLowerCase() === 'active';
+      const campaignStatus = String(camp?.status || '').toLowerCase();
+      const isCampaignPaused = campaignStatus === 'paused';
+      const open = String(t.status || '').toLowerCase() === 'active' && !isCampaignPaused;
       const proofTypes = Array.isArray(t.proof_types) && t.proof_types.length
         ? t.proof_types
         : ['text'];
@@ -79,6 +81,8 @@
         proofTypes,
         requirements: t.requirements || {},
         campaignTitle: camp ? camp.title : 'Sponsored Campaign',
+        campaignStatus,
+        isCampaignPaused,
         campaignCoverUrl: camp ? (camp.coverUrl || '') : '',
         sponsor: camp ? (camp.sponsor_name || camp.title || 'Sponsor') : 'Sponsor',
         open,
@@ -127,14 +131,16 @@
 
   function statusBadge(t) {
     if (t.submission) return badge(t.submission.status);
+    if (t.isCampaignPaused) return '<span class="badge warn">Paused</span>';
     return t.open
       ? '<span class="badge">Open</span>'
       : '<span class="badge neutral">Unavailable</span>';
   }
 
   function ctaLabel(t) {
+    if (t.isCampaignPaused && !t.submission) return 'Paused';
     if (!t.submission) return t.open ? 'Start task' : 'View details';
-    if (t.submission.status === 'rejected') return 'Resubmit';
+    if (t.submission.status === 'rejected' && t.open) return 'Resubmit';
     return 'View status';
   }
 
@@ -163,8 +169,36 @@
     if (el) el.textContent = mySubs().length;
   }
 
+  function renderPauseBanner() {
+    let banner = $('#campaign-pause-banner', view);
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'campaign-pause-banner';
+      banner.className = 'notice warn';
+      banner.setAttribute('role', 'status');
+      banner.style.marginBottom = '14px';
+      const taskListEl = $('#task-list', view);
+      if (taskListEl?.parentNode) {
+        taskListEl.parentNode.insertBefore(banner, taskListEl);
+      }
+    }
+
+    const selectedCamp = campaignFilter !== 'all'
+      ? (state.campaigns || []).find((c) => c.id === campaignFilter)
+      : null;
+
+    const anyFilteredPaused = campaignFilter === 'all'
+      && buildTasksWithSubmissions().some((t) => t.isCampaignPaused);
+
+    const shouldShow = tab === 'browse' && (selectedCamp?.status === 'paused' || anyFilteredPaused);
+    banner.textContent = 'Campaign has been paused, come back later.';
+    banner.hidden = !shouldShow;
+  }
+
   function drawList() {
     drawCounts();
+    renderPauseBanner();
+
     const host = $('#task-list', view);
     if (!host) return;
 
@@ -193,36 +227,40 @@
     }
 
     host.className = 'task-grid';
-    host.innerHTML = list.map((t) => `
-      <article class="card task">
-        ${t.campaignCoverUrl ? `
-          <img
-            src="${esc(t.campaignCoverUrl)}"
-            alt="${esc(t.campaignTitle)} cover"
-            loading="lazy"
-            style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:10px"
-          >
-        ` : ''}
-        <div class="row between">
-          <span class="badge neutral">${esc(t.campaignTitle)}</span>
-          ${statusBadge(t)}
-        </div>
-        <h3>${esc(t.title)}</h3>
-        <p class="small muted">${esc(t.description || '')}</p>
-        <div class="meta">
-          <span>${esc(t.sponsor)}</span>
-          <span>Proof: ${esc(t.proofTypes.join(', '))}</span>
-        </div>
-        <div class="foot row between">
-          <span class="reward reward-big">${money(t.reward_kobo)}</span>
-          <button
-            class="btn btn-sm ${t.submission && t.submission.status !== 'rejected' ? 'btn-ghost' : ''}"
-            type="button"
-            data-open="${esc(t.id)}"
-          >${ctaLabel(t)}</button>
-        </div>
-      </article>
-    `).join('');
+    host.innerHTML = list.map((t) => {
+      const disabledStart = t.isCampaignPaused && !t.submission;
+      return `
+        <article class="card task">
+          ${t.campaignCoverUrl ? `
+            <img
+              src="${esc(t.campaignCoverUrl)}"
+              alt="${esc(t.campaignTitle)} cover"
+              loading="lazy"
+              style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:10px"
+            >
+          ` : ''}
+          <div class="row between">
+            <span class="badge neutral">${esc(t.campaignTitle)}</span>
+            ${statusBadge(t)}
+          </div>
+          <h3>${esc(t.title)}</h3>
+          <p class="small muted">${esc(t.description || '')}</p>
+          <div class="meta">
+            <span>${esc(t.sponsor)}</span>
+            <span>Proof: ${esc(t.proofTypes.join(', '))}</span>
+          </div>
+          <div class="foot row between">
+            <span class="reward reward-big">${money(t.reward_kobo)}</span>
+            <button
+              class="btn btn-sm ${t.submission && t.submission.status !== 'rejected' ? 'btn-ghost' : ''}"
+              type="button"
+              data-open="${esc(t.id)}"
+              ${disabledStart ? 'disabled' : ''}
+            >${ctaLabel(t)}</button>
+          </div>
+        </article>
+      `;
+    }).join('');
   }
 
   function drawMine(host) {
@@ -297,6 +335,10 @@
   }
 
   async function submitProof(task, form) {
+    if (task.isCampaignPaused || !task.open) {
+      throw new Error('Campaign has been paused, come back later.');
+    }
+
     const requiresText = task.proofTypes.includes('text');
     const requiresLink = task.proofTypes.includes('link');
     const requiresImage = task.proofTypes.includes('image');
@@ -412,7 +454,9 @@
         : [];
 
       let outcome = '';
-      if (s) {
+      if (t.isCampaignPaused) {
+        outcome = '<div class="notice warn" style="margin-bottom:16px">Campaign has been paused, come back later.</div>';
+      } else if (s) {
         const textMap = {
           pending: 'Submitted and waiting for admin review.',
           approved: 'Approved by an admin. Your reward has been processed.',

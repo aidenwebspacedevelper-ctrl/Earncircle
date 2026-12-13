@@ -35,7 +35,7 @@
       client
         .from('campaigns')
         .select('id,title,description,sponsor_name,cover_image_path,target_pool_kobo,status,starts_at,ends_at,created_at')
-        .eq('status', 'active')
+        .in('status', ['active', 'paused'])
         .order('created_at', { ascending: false }),
 
       client
@@ -79,7 +79,7 @@
           </div>
           <span class="badge neutral">LIVE</span>
         </div>
-        <section class="card">Loading active campaigns…</section>
+        <section class="card">Loading campaigns…</section>
       `;
 
       let campaigns;
@@ -99,9 +99,9 @@
       if (!campaigns.length) {
         view.innerHTML = `
           <div class="page-head">
-            <div><h1>Campaigns</h1><p class="muted">Explore active sponsor campaigns.</p></div>
+            <div><h1>Campaigns</h1><p class="muted">Explore sponsor campaigns.</p></div>
           </div>
-          ${empty('No active campaigns right now', 'Check back soon for new sponsored campaigns.', '<a class="btn" href="tasks.html">Browse tasks</a>', '📢')}
+          ${empty('No campaigns right now', 'Check back soon for new sponsored campaigns.', '<a class="btn" href="tasks.html">Browse tasks</a>', '📢')}
         `;
         return;
       }
@@ -117,6 +117,7 @@
 
         <div class="task-grid">
           ${campaigns.map((c) => {
+            const isPaused = String(c.status || '').toLowerCase() === 'paused';
             const funded = Number(c.pool?.funded_kobo || c.target_pool_kobo || 0);
             const remaining = Number(c.pool?.remaining_kobo ?? funded);
             const used = Math.max(0, funded - remaining);
@@ -141,11 +142,17 @@
 
                   <div class="row between">
                     <span class="badge neutral">${esc(c.sponsor_name || 'Sponsor')}</span>
-                    ${badge('active')}
+                    ${isPaused ? '<span class="badge warn">Paused</span>' : badge('active')}
                   </div>
 
                   <h3 style="margin-top:10px">${esc(c.title)}</h3>
                   <p class="small muted">${esc(c.description || '')}</p>
+
+                  ${isPaused ? `
+                    <div class="notice warn" role="status" style="margin:10px 0">
+                      Campaign has been paused, come back later.
+                    </div>
+                  ` : ''}
 
                   ${funded > 0 ? `
                     <div style="margin:12px 0">
@@ -168,9 +175,10 @@
 
                 <div class="foot row between" style="margin-top:14px">
                   <span class="reward reward-big">${maxReward > 0 ? money(maxReward) : 'Open'}</span>
-                  <a class="btn btn-sm" href="tasks.html?campaign=${encodeURIComponent(c.id)}">
-                    View tasks (${c.tasks.length})
-                  </a>
+                  ${isPaused
+                    ? `<button class="btn btn-sm btn-ghost" type="button" disabled>Paused</button>`
+                    : `<a class="btn btn-sm" href="tasks.html?campaign=${encodeURIComponent(c.id)}">View tasks (${c.tasks.length})</a>`
+                  }
                 </div>
               </article>
             `;
