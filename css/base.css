@@ -1,11 +1,11 @@
-﻿/* ===== EarnCircle design system =====
-   Emerald (primary) · Navy (secondary) · White surfaces · Charcoal text
-   Identity: opportunities, growth, community, earning through participation */
+/* ===== EarnCircle design system (v2.0) =====
+   Primary Emerald #10B981 | Deep Navy #12243A | Mint #D1FAE5
+   White surfaces #FFFFFF | Slate text #64748B | Gold accent #F5B942 */
 :root{
-  /* Brand palette (official) */
+  /* Brand palette (official v2.0) */
   --emerald:#10B981;--emerald-700:#059669;--emerald-600:#0EA371;--emerald-500:#10B981;--mint:#D1FAE5;--emerald-50:#ECFDF7;--emerald-100:#D1FAE5;
   --navy:#12243A;--navy-2:#18304D;--navy-3:#1E3A5C;
-  --bg:#F7FAF9;--surface:#FFFFFF;--text:#1F2D3D;--muted:#64748B;--line:#E5ECE9;--line-strong:#CBD8D3;
+  --bg:#F7FAF9;--surface:#FFFFFF;--text:#1F2D3D;--slate:#64748B;--muted:var(--slate);--line:#E5ECE9;--line-strong:#CBD8D3;
   --gold:#F5B942;--gold-soft:#FEF6DF;
   --amber:#92400e;--amber-bg:#FEF3C7;--red:#B42318;--red-bg:#FEEAE8;--blue:#1d4ed8;
   /* legacy aliases keep older rules working */
@@ -18,8 +18,7 @@
   --font-display:'Manrope','Inter',"Segoe UI",system-ui,-apple-system,sans-serif;
   --ease-out:cubic-bezier(.23,1,.32,1);
   --ease-io:cubic-bezier(.77,0,.175,1);
-}
-*,*::before,*::after{box-sizing:border-box}
+}*,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--font);font-size:16px;background:var(--bg);color:var(--text);line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 h1,h2,h3{line-height:1.12;margin:0 0 .5em;color:var(--navy);letter-spacing:-.025em;font-family:var(--font-display);font-weight:800;text-wrap:balance}
