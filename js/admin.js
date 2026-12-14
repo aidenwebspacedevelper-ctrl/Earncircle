@@ -8,9 +8,15 @@
 
   const SECTIONS = {
     '#review': 'review',
+    '#review-pending': 'review',
+    '#review-approved': 'review',
+    '#review-rejected': 'review',
     '#tasks': 'tasks',
+    '#tasks-create': 'tasks',
     '#create': 'tasks',
     '#campaigns': 'campaigns',
+    '#campaigns-create': 'campaigns',
+    '#funding': 'campaigns',
     '#users': 'users',
     '#audit': 'audit',
     '#transactions': 'transactions',
@@ -19,7 +25,7 @@
   };
 
   const TITLES = {
-    overview: ['Admin dashboard', 'Live account statistics from Supabase.'],
+    overview: ['Admin dashboard', 'Live operations across accounts, campaigns and payouts.'],
     review: ['Review submissions', 'Approve or reject student task submissions in Supabase.'],
     tasks: ['Sponsored tasks', 'Create tasks in Supabase and manage their status.'],
     campaigns: ['Campaign management', 'Create campaigns, manage sponsor funding and monitor campaign budgets.'],
@@ -29,6 +35,14 @@
     referrals: ['Referral activity', 'Who invited whom, and whether it qualified.'],
     withdrawals: ['Withdrawals', 'Review student NGN withdrawal requests and mark payouts paid.']
   };
+
+  /* The review section is also addressable per status so the admin nav can
+     deep-link straight to pending, approved or rejected work. */
+  function reviewTab() {
+    if (location.hash === '#review-approved') return 'approved';
+    if (location.hash === '#review-rejected') return 'rejected';
+    return 'pending';
+  }
 
   const money = (kobo) => {
     const amount = Number(kobo || 0) / 100;
@@ -90,23 +104,187 @@
       `<td data-label="${heads[i][0]}" class="${heads[i][1] || ''}">${c}</td>`
     ).join('')}</tr>`;
 
+  const shortDate = (value) => {
+    if (!value) return '—';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  };
+
+  const pct = (part, whole) => {
+    if (!whole) return 0;
+    return Math.min(100, Math.max(0, (part / whole) * 100));
+  };
+
   function overview(st) {
+    const ok = st.ok || {};
+    const queue = st.queue || [];
+    const funds = st.funds || [];
+    const activity = st.activity || [];
+    const total = st.totalAccounts || 0;
+    const activeShare = pct(st.activeAccounts, total);
+    const suspendedShare = pct(st.suspendedAccounts, total);
+
     return `
-      <section class="stats">
-        ${stat('Registered accounts', st.totalAccounts, 'ACCOUNTS')}
-        ${stat('Active accounts', st.activeAccounts, 'ACTIVE')}
-        ${stat('Suspended accounts', st.suspendedAccounts, 'SUSPENDED')}
-        ${stat('Admin accounts', st.adminAccounts, 'ADMINS')}
-        ${stat('Verified email accounts', st.verifiedAccounts, 'VERIFIED')}
+      <section class="ov-hero">
+        <div class="ov-hero__lead">
+          <span class="ov-label">Awaiting review</span>
+          <span class="ov-big">${ok.review ? num(st.pendingReviews) : '—'}</span>
+          <p>${
+            !ok.review
+              ? 'The submission queue could not be read right now.'
+              : st.pendingReviews === 0
+                ? 'The queue is clear. New student proof will appear here for a decision.'
+                : `Submission${st.pendingReviews === 1 ? '' : 's'} waiting on a decision before a student can be paid.`
+          }</p>
+          <a class="btn btn-sm" href="admin.html#review-pending">Open review queue</a>
+        </div>
+
+        <dl class="ov-facts">
+          <div>
+            <dt>Registered students</dt>
+            <dd>${ok.accounts ? num(st.students) : '—'}</dd>
+            <span>${ok.accounts ? num(st.adminAccounts) + ' admin account' + (st.adminAccounts === 1 ? '' : 's') : 'Unavailable'}</span>
+          </div>
+          <div>
+            <dt>Active campaigns</dt>
+            <dd>${ok.campaigns ? num(st.activeCampaigns) : '—'}</dd>
+            <span>${ok.campaigns ? num(st.totalCampaigns) + ' campaign' + (st.totalCampaigns === 1 ? '' : 's') + ' in total' : 'Unavailable'}</span>
+          </div>
+          <div>
+            <dt>Live tasks</dt>
+            <dd>${ok.tasks ? num(st.activeTasks) : '—'}</dd>
+            <span>${ok.tasks ? num(st.totalTasks) + ' task' + (st.totalTasks === 1 ? '' : 's') + ' in total' : 'Unavailable'}</span>
+          </div>
+          <div>
+            <dt>Verified funding</dt>
+            <dd>${ok.funding ? money(st.verifiedFunding) : '—'}</dd>
+            <span>${ok.funding ? num(st.fundingRecords) + ' funding record' + (st.fundingRecords === 1 ? '' : 's') : 'Unavailable'}</span>
+          </div>
+        </dl>
       </section>
 
-      <section class="card">
-        <h2>Account statistics</h2>
-        <p class="small muted">
-          These figures are retrieved directly from the EarnCircle Supabase database.
-          They update whenever the Overview is loaded.
-        </p>
-      </section>
+      ${st.unavailable.length
+        ? `<p class="data-note">Some live datasets could not be read: ${esc(st.unavailable.join(', '))}. Affected panels are marked unavailable instead of showing invented numbers.</p>`
+        : ''
+      }
+
+      <div class="ov-grid">
+        <section class="ov-panel">
+          <div class="ov-panel__head">
+            <div>
+              <h2>Review queue</h2>
+              <p>Oldest pending submissions, newest last.</p>
+            </div>
+            <a class="link-more" href="admin.html#review-pending">View all</a>
+          </div>
+          <div class="ov-panel__body">
+            ${!ok.review
+              ? `<p class="data-unavailable">Submission data is unavailable right now.</p>`
+              : queue.length
+                ? queue.map((item) => `
+                    <a class="ov-review" href="admin.html#review-pending">
+                      <span class="ov-review__main">
+                        <strong>${esc(item.taskTitle)}</strong>
+                        <span>${esc(item.student)} · submitted ${shortDate(item.created_at)}</span>
+                      </span>
+                      <span class="ov-review__side">
+                        <span class="amt">${money(item.reward_kobo)}</span>
+                        ${badge('pending')}
+                      </span>
+                    </a>
+                  `).join('')
+                : `<div class="ov-empty"><strong>Queue clear</strong>No student submissions are waiting for review.</div>`
+            }
+          </div>
+        </section>
+
+        <section class="ov-panel">
+          <div class="ov-panel__head">
+            <div>
+              <h2>Campaign funding</h2>
+              <p>Verified funding against each campaign target.</p>
+            </div>
+            <a class="link-more" href="admin.html#funding">All campaigns</a>
+          </div>
+          <div class="ov-panel__body">
+            ${!ok.campaigns || !ok.funding
+              ? `<p class="data-unavailable">Campaign funding data is unavailable right now.</p>`
+              : funds.length
+                ? funds.map((fund) => `
+                    <div class="ov-fund">
+                      <div class="ov-fund__top">
+                        <strong>${esc(fund.title)}</strong>
+                        <span>${fund.target ? money(fund.funded) + ' / ' + money(fund.target) : money(fund.funded)}</span>
+                      </div>
+                      <div class="ov-fund__bar"><i class="${fund.target ? '' : 'is-muted'}" style="width:${fund.progress.toFixed(1)}%"></i></div>
+                      <div class="ov-fund__meta">
+                        <span>${fund.target ? fund.progress.toFixed(1) + '% of target' : 'No target set'}</span>
+                        <span>${money(fund.spent)} paid out</span>
+                      </div>
+                    </div>
+                  `).join('')
+                : `<div class="ov-empty"><strong>No campaigns yet</strong>Create a campaign and record sponsor funding to see progress here.</div>`
+            }
+          </div>
+        </section>
+
+        <section class="ov-panel">
+          <div class="ov-panel__head">
+            <div>
+              <h2>Accounts</h2>
+              <p>Status of every registered account.</p>
+            </div>
+            <a class="link-more" href="admin.html#users">Manage users</a>
+          </div>
+          <div class="ov-panel__body">
+            ${!ok.accounts
+              ? `<p class="data-unavailable">Account data is unavailable right now.</p>`
+              : total
+                ? `
+                  <div class="ov-seg" role="img" aria-label="${num(st.activeAccounts)} active and ${num(st.suspendedAccounts)} suspended accounts">
+                    <i class="is-active" style="width:${activeShare}%"></i>
+                    <i class="is-suspended" style="width:${suspendedShare}%"></i>
+                  </div>
+                  <dl class="ov-legend">
+                    <div><dt>Active</dt><dd>${num(st.activeAccounts)}</dd></div>
+                    <div><dt>Suspended</dt><dd>${num(st.suspendedAccounts)}</dd></div>
+                    <div><dt>Admins</dt><dd>${num(st.adminAccounts)}</dd></div>
+                  </dl>
+                  <p class="small muted" style="margin:10px 0 0">
+                    ${num(st.unverifiedAccounts)} account${st.unverifiedAccounts === 1 ? '' : 's'} ${st.unverifiedAccounts === 1 ? 'has' : 'have'} not verified ${st.unverifiedAccounts === 1 ? 'its' : 'their'} email.
+                  </p>
+                `
+                : `<div class="ov-empty"><strong>No accounts yet</strong>Registered students and admins will appear here.</div>`
+            }
+          </div>
+        </section>
+
+        <section class="ov-panel">
+          <div class="ov-panel__head">
+            <div>
+              <h2>Recent activity</h2>
+              <p>Latest entries from the audit log.</p>
+            </div>
+            <a class="link-more" href="admin.html#audit">Audit log</a>
+          </div>
+          <div class="ov-panel__body">
+            ${!ok.audit
+              ? `<p class="data-unavailable">Audit records are unavailable right now.</p>`
+              : activity.length
+                ? `<ul class="ov-timeline">
+                    ${activity.map((entry) => `
+                      <li>
+                        <strong>${esc(entry.actor)} · ${esc(entry.action)}</strong>
+                        <time datetime="${esc(entry.created_at)}">${esc(new Date(entry.created_at).toLocaleString('en-GB'))}</time>
+                      </li>
+                    `).join('')}
+                  </ul>`
+                : `<div class="ov-empty"><strong>No activity recorded</strong>Admin actions will be listed here as they happen.</div>`
+            }
+          </div>
+        </section>
+      </div>
     `;
   }
 
@@ -175,20 +353,23 @@
     const taskMap = new Map(tasks.map((t) => [t.id, t]));
     const profileMap = new Map(profiles.map((p) => [p.id, p]));
 
-    const pendingCount = submissions.filter((s) => s.status === 'pending').length;
+    const counts = {
+      pending: submissions.filter((s) => s.status === 'pending').length,
+      approved: submissions.filter((s) => s.status === 'approved').length,
+      rejected: submissions.filter((s) => s.status === 'rejected').length
+    };
 
     const list = submissions
-      .filter((s) => (s.status === 'pending') === (tab === 'pending'))
+      .filter((s) => s.status === tab)
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
     return `
       <div class="filters" role="group" aria-label="Submission status">
-        <button type="button" class="chip" data-tab="pending" aria-pressed="${tab === 'pending'}">
-          Pending (${pendingCount})
-        </button>
-        <button type="button" class="chip" data-tab="done" aria-pressed="${tab === 'done'}">
-          Reviewed (${submissions.length - pendingCount})
-        </button>
+        ${['pending', 'approved', 'rejected'].map((status) => `
+          <button type="button" class="chip" data-tab="${status}" aria-pressed="${tab === status}">
+            ${status[0].toUpperCase() + status.slice(1)} (${counts[status]})
+          </button>
+        `).join('')}
       </div>
 
       ${list.length
@@ -266,10 +447,16 @@
             `;
           }).join('')
         : empty(
-            tab === 'pending' ? 'Review queue is clear' : 'Nothing reviewed yet',
+            tab === 'pending'
+              ? 'Review queue is clear'
+              : tab === 'approved'
+                ? 'No approved submissions yet'
+                : 'No rejected submissions yet',
             tab === 'pending'
               ? 'New student task submissions from Supabase will appear here.'
-              : 'Approved and rejected submissions will appear here.',
+              : tab === 'approved'
+                ? 'Submissions you approve will be listed here.'
+                : 'Submissions you reject, with the reason, will be listed here.',
             '',
             '✅'
           )
@@ -972,21 +1159,35 @@
     const verifiedFunding = funding
       .filter((f) => f.status === 'verified')
       .reduce((sum, f) => sum + Number(f.amount_kobo || 0), 0);
+    const paidOut = pools.reduce((sum, p) => sum + Number(p.spent_kobo || 0), 0);
 
     const editing = editingId
       ? campaigns.find((c) => c.id === editingId)
       : null;
 
     return `
-      <section class="stats">
-        ${stat('Total campaigns', campaigns.length, 'CAMPAIGNS')}
-        ${stat('Pending funding records', pendingFunding, 'AWAITING REVIEW')}
-        <div class="card stat">
-          <span class="label">Verified funding recorded</span>
-          <span class="value" style="font-size:1.3rem">${money(verifiedFunding)}</span>
-          <span class="unit">NGN</span>
+      <dl class="funding-strip" data-funding-summary>
+        <div>
+          <dt>Total campaigns</dt>
+          <dd>${num(campaigns.length)}</dd>
+          <span>${num(campaigns.filter((c) => c.status === 'active').length)} active</span>
         </div>
-      </section>
+        <div>
+          <dt>Pending funding</dt>
+          <dd>${num(pendingFunding)}</dd>
+          <span>record${pendingFunding === 1 ? '' : 's'} awaiting verification</span>
+        </div>
+        <div>
+          <dt>Verified funding</dt>
+          <dd>${money(verifiedFunding)}</dd>
+          <span>recorded from sponsors</span>
+        </div>
+        <div>
+          <dt>Paid out</dt>
+          <dd>${money(paidOut)}</dd>
+          <span>across all campaign pools</span>
+        </div>
+      </dl>
 
       ${campaignCreateSection()}
 
@@ -1169,6 +1370,149 @@
 
   async function getClient() {
     return await EC.auth.getClient();
+  }
+
+  function readResult(result) {
+    if (!result || result.status !== 'fulfilled') {
+      return { ok: false, data: [], count: null };
+    }
+    const value = result.value || {};
+    if (value.error) return { ok: false, data: [], count: null };
+    return { ok: true, data: value.data || [], count: value.count ?? null };
+  }
+
+  async function loadOverview(client) {
+    const [profilesR, rolesR, pendingR, tasksR, campaignsR, fundingR, poolsR, auditsR] = await Promise.allSettled([
+      client.from('profiles').select('id,full_name,status,email_verified_at,created_at'),
+
+      client.from('user_roles').select('user_id,role'),
+
+      client
+        .from('task_submissions')
+        .select('id,user_id,task_id,status,reward_kobo,created_at', { count: 'exact' })
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true })
+        .limit(5),
+
+      client
+        .from('campaign_tasks')
+        .select('id,title,status,campaign_id'),
+
+      client
+        .from('campaigns')
+        .select('id,title,status,target_pool_kobo,created_at'),
+
+      client
+        .from('campaign_funding')
+        .select('id,campaign_id,amount_kobo,status'),
+
+      client
+        .from('campaign_pool_summary')
+        .select('campaign_id,funded_kobo,remaining_kobo,committed_kobo,spent_kobo'),
+
+      client
+        .from('audit_logs')
+        .select('id,actor_id,action,target_type,target_id,created_at')
+        .order('created_at', { ascending: false })
+        .limit(6)
+    ]);
+
+    const profiles = readResult(profilesR);
+    const roles = readResult(rolesR);
+    const pending = readResult(pendingR);
+    const tasks = readResult(tasksR);
+    const campaigns = readResult(campaignsR);
+    const funding = readResult(fundingR);
+    const pools = readResult(poolsR);
+    const audits = readResult(auditsR);
+
+    const adminIds = new Set(
+      roles.data.filter((r) => r.role === 'admin').map((r) => r.user_id)
+    );
+
+    const admins = profiles.data.filter((p) => adminIds.has(p.id)).length;
+    const students = Math.max(0, profiles.data.length - admins);
+
+    const profileNames = new Map(
+      profiles.data.map((p) => [p.id, p.full_name || 'Student'])
+    );
+
+    const taskMap = new Map(tasks.data.map((t) => [t.id, t]));
+    const campaignMap = new Map(campaigns.data.map((c) => [c.id, c]));
+    const poolMap = new Map(pools.data.map((p) => [p.campaign_id, p]));
+
+    const pendingRows = pending.data.map((s) => {
+      const task = taskMap.get(s.task_id);
+      return {
+        ...s,
+        student: profileNames.get(s.user_id) || 'Student',
+        taskTitle: task ? task.title : 'Campaign task',
+        reward_kobo: Number(s.reward_kobo ?? task?.reward_kobo ?? 0)
+      };
+    });
+
+    const fundRows = campaigns.data
+      .map((campaign) => {
+        const pool = poolMap.get(campaign.id);
+        const funded = Number(pool?.funded_kobo || 0);
+        const target = Number(campaign.target_pool_kobo || 0);
+        return {
+          title: campaign.title,
+          funded,
+          target,
+          spent: Number(pool?.spent_kobo || 0),
+          progress: target > 0 ? pct(funded, target) : 0
+        };
+      })
+      .filter((fund) => fund.funded > 0 || fund.target > 0)
+      .sort((a, b) => b.funded - a.funded)
+      .slice(0, 4);
+
+    const activity = audits.data.map((log) => ({
+      ...log,
+      actor: log.actor_id ? (profileNames.get(log.actor_id) || log.actor_id) : 'System',
+      action: String(log.action || 'Event').replace(/[._]/g, ' ')
+    }));
+
+    const verifiedFunding = funding.data
+      .filter((f) => f.status === 'verified')
+      .reduce((sum, f) => sum + Number(f.amount_kobo || 0), 0);
+
+    const unavailable = [];
+    if (!profiles.ok || !roles.ok) unavailable.push('accounts');
+    if (!pending.ok) unavailable.push('submissions');
+    if (!tasks.ok) unavailable.push('tasks');
+    if (!campaigns.ok) unavailable.push('campaigns');
+    if (!funding.ok || !pools.ok) unavailable.push('campaign funding');
+    if (!audits.ok) unavailable.push('audit log');
+
+    return {
+      ok: {
+        accounts: profiles.ok && roles.ok,
+        review: pending.ok,
+        tasks: tasks.ok,
+        campaigns: campaigns.ok,
+        funding: funding.ok && pools.ok,
+        audit: audits.ok
+      },
+      totalAccounts: profiles.data.length,
+      students,
+      adminAccounts: admins,
+      activeAccounts: profiles.data.filter((p) => p.status === 'active').length,
+      suspendedAccounts: profiles.data.filter((p) => p.status === 'suspended').length,
+      unverifiedAccounts: profiles.data.filter((p) => !p.email_verified_at).length,
+      pendingReviews: pending.count ?? pending.data.length,
+      activeCampaigns: campaigns.data.filter((c) => c.status === 'active').length,
+      totalCampaigns: campaigns.data.length,
+      activeTasks: tasks.data.filter((t) => t.status === 'active').length,
+      totalTasks: tasks.data.length,
+      verifiedFunding,
+      fundingRecords: funding.data.filter((f) => f.status === 'verified').length,
+      queue: pendingRows,
+      funds: fundRows,
+      activity,
+      unavailable
+    };
   }
 
   async function loadCampaigns(client) {
@@ -1691,6 +2035,8 @@
   async function draw() {
     const section = SECTIONS[location.hash] || 'overview';
 
+    if (section === 'review') tab = reviewTab();
+
     const version = (draw.version || 0) + 1;
     draw.version = version;
 
@@ -1711,44 +2057,11 @@
         `;
 
         const client = await getClient();
-
-        const results = await Promise.all([
-          client.from('profiles')
-            .select('id', { count: 'exact', head: true }),
-
-          client.from('profiles')
-            .select('id', { count: 'exact', head: true })
-            .eq('status', 'active'),
-
-          client.from('profiles')
-            .select('id', { count: 'exact', head: true })
-            .eq('status', 'suspended'),
-
-          client.from('user_roles')
-            .select('user_id', { count: 'exact', head: true })
-            .eq('role', 'admin'),
-
-          client.from('profiles')
-            .select('id', { count: 'exact', head: true })
-            .not('email_verified_at', 'is', null)
-        ]);
+        const dashboard = await loadOverview(client);
 
         if (version !== draw.version) return;
 
-        const failed = results.find((result) => result.error);
-
-        if (failed) {
-          throw new Error(failed.error.message || 'Could not load account statistics.');
-        }
-
-        body = overview({
-          totalAccounts: results[0].count || 0,
-          activeAccounts: results[1].count || 0,
-          suspendedAccounts: results[2].count || 0,
-          adminAccounts: results[3].count || 0,
-          verifiedAccounts: results[4].count || 0
-        });
-
+        body = overview(dashboard);
         live = true;
 
       } else if (section === 'users') {
@@ -2035,22 +2348,29 @@
     auditSearchInput?.addEventListener('input', filterAuditLogs);
     auditActionSelect?.addEventListener('change', filterAuditLogs);
 
-    const current = 'admin.html' +
-      (section === 'overview' ? '' : '#' + section);
+    const navHash = section === 'review' ? '#review-' + tab : (location.hash || '');
+    if (EC.ui.syncAdminNav) EC.ui.syncAdminNav('admin.html' + navHash);
 
-    document.querySelectorAll('.sidebar nav a, .subnav a').forEach((a) =>
-      a.getAttribute('href') === current
-        ? a.setAttribute('aria-current', 'page')
-        : a.removeAttribute('aria-current')
-    );
+    const deepLink = location.hash;
+    const scrollSelector =
+      deepLink === '#tasks-create' || deepLink === '#create'
+        ? '#create'
+        : deepLink === '#campaigns-create'
+          ? '#campaign-create-form'
+          : deepLink === '#funding'
+            ? '[data-funding-summary]'
+            : '';
 
-    const active = $('.subnav a[aria-current=page]');
-
-    if (active && active.scrollIntoView) {
-      active.scrollIntoView({
-        inline: 'center',
-        block: 'nearest'
-      });
+    if (scrollSelector) {
+      const target = $(scrollSelector, view);
+      if (target) {
+        const reduce = window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(() => target.scrollIntoView({
+          behavior: reduce ? 'auto' : 'smooth',
+          block: 'start'
+        }), 0);
+      }
     }
 
     // LIVE TASK CREATION
@@ -2242,8 +2562,11 @@
 
         try {
           if (t) {
-            tab = t.dataset.tab;
-            await draw();
+            const nextTab = t.dataset.tab;
+            tab = nextTab;
+            const nextHash = '#review-' + nextTab;
+            if (location.hash === nextHash) await draw();
+            else location.hash = nextHash;
             return;
           }
 

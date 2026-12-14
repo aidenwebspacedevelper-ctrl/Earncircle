@@ -44,6 +44,13 @@
 
   /* ---------- helpers ---------- */
   const clean = (v) => String(v == null ? '' : v).trim();
+  function announce(event, account) {
+    // Presentation-only notification so the theme controller and other UI can
+    // react to the real auth state without duplicating authentication logic.
+    document.dispatchEvent(new CustomEvent('ec:authchange', {
+      detail: { event: event, user: account || null }
+    }));
+  }
   const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
   function passwordProblem(p) {
     if (typeof p !== 'string' || p.length < 8 || !/[a-z]/.test(p) || !/[A-Z]/.test(p) || !/[0-9]/.test(p)) return PASSWORD_HELP;
@@ -101,6 +108,7 @@
       refCode: null,
       joined: p.data.created_at
     };
+    announce('SIGNED_IN', user);
     return user;
   }
 
@@ -131,12 +139,18 @@
           client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
             auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
           });
-          client.auth.onAuthStateChange((event) => {
+          client.auth.onAuthStateChange((event, session) => {
             if (event === 'PASSWORD_RECOVERY') {
               api.recovering = true;
               if (api.onRecovery) api.onRecovery();
             }
-            if (event === 'SIGNED_OUT') user = null;
+            if (event === 'SIGNED_OUT') {
+              user = null;
+              announce('SIGNED_OUT', null);
+            }
+            if (event === 'TOKEN_REFRESHED' && session) {
+              announce('TOKEN_REFRESHED', user);
+            }
           });
           const { data, error } = await client.auth.getSession();
           if (error) throw new Error('Could not check your sign-in status.');
@@ -223,6 +237,7 @@
       }
       user = null;
       if (!real) EC.store.logout();
+      announce('SIGNED_OUT', null);
     }
   };
 

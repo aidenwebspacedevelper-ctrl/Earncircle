@@ -1,0 +1,482 @@
+/* ==========================================================================
+   EarnCircle theme layer
+   Light is the default. Dark is applied with <html data-theme="dark"> and is
+   only ever reachable for authenticated accounts through js/theme.js.
+   ========================================================================== */
+
+:root {
+  --surface-2: #F3F7F5;
+  --surface-3: #EAF1EE;
+  --header-bg: rgba(255, 255, 255, .92);
+  --header-bg-strong: rgba(255, 255, 255, .97);
+  --input-bg: #FFFFFF;
+  --table-head: #F8FAF9;
+  --table-hover: #FAFDFB;
+  --focus-ring: rgba(16, 185, 129, .14);
+  --selection: rgba(16, 185, 129, .22);
+  --theme-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces and text */
+  --bg: #0B1726;
+  --surface: #12243A;
+  --surface-2: #16293E;
+  --surface-3: #1B3149;
+  --header-bg: rgba(11, 23, 38, .88);
+  --header-bg-strong: rgba(11, 23, 38, .97);
+  --input-bg: #0F2033;
+  --table-head: #142840;
+  --table-hover: #162B43;
+
+  --text: #DCE7F2;
+  --slate: #9BB0C4;
+  --muted: #9BB0C4;
+  --line: #223A52;
+  --line-strong: #3A5570;
+
+  /* `--navy` is the ink/structure token in light mode, so in dark it becomes
+     the light ink colour. Surfaces that genuinely need navy set it locally or
+     use the explicit navy values below. */
+  --navy: #EEF5FB;
+  --navy-2: #142A42;
+  --navy-3: #1C3A57;
+
+  --emerald: #10B981;
+  --emerald-700: #34D399;
+  --emerald-600: #10B981;
+  --emerald-500: #10B981;
+  --emerald-50: #102B2B;
+  --emerald-100: #123A31;
+  --mint: #D1FAE5;
+
+  --gold: #F5B942;
+  --gold-soft: #2E2614;
+  --amber: #FBBF24;
+  --amber-bg: #392C14;
+  --red: #FDA29B;
+  --red-bg: #3A1E23;
+  --blue: #93C5FD;
+
+  --focus-ring: rgba(52, 211, 153, .22);
+  --selection: rgba(52, 211, 153, .3);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .28);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .18), 0 16px 34px -20px rgba(0, 0, 0, .55);
+  --shadow-lg: 0 30px 70px -28px rgba(0, 0, 0, .68);
+}
+
+::selection { background: var(--selection); }
+
+/* --------------------------------------------------------------------------
+   Shared base surfaces
+   -------------------------------------------------------------------------- */
+html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3 { color: var(--navy); }
+html[data-theme="dark"] a { color: var(--emerald-700); }
+html[data-theme="dark"] .muted { color: var(--muted); }
+html[data-theme="dark"] .skip { background: var(--surface-2); color: var(--navy); }
+
+html[data-theme="dark"] .card { border-color: var(--line); box-shadow: var(--shadow-sm); }
+html[data-theme="dark"] .card.task:hover,
+html[data-theme="dark"] .card.stat:hover { border-color: #2E5A50; box-shadow: var(--shadow); }
+
+html[data-theme="dark"] .stat .value,
+html[data-theme="dark"] .stat .label { color: var(--navy); }
+html[data-theme="dark"] .stat .label { color: var(--muted); }
+html[data-theme="dark"] .stat .unit { color: var(--emerald-700); }
+html[data-theme="dark"] .stat.accent { border-top-color: var(--emerald); }
+
+/* Buttons */
+html[data-theme="dark"] .btn {
+  background: #047857;
+  color: #F0FDF4;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+html[data-theme="dark"] .btn:hover { background: #065F46; }
+html[data-theme="dark"] .btn:active { background: #065F46; }
+html[data-theme="dark"] .btn-navy { background: #18304D; color: #F3FAF7; }
+html[data-theme="dark"] .btn-navy:hover { background: #21415F; }
+html[data-theme="dark"] .btn-ghost {
+  background: var(--surface-2);
+  color: var(--navy);
+  border-color: var(--line-strong);
+}
+html[data-theme="dark"] .btn-ghost:hover {
+  background: var(--emerald-50);
+  border-color: #2E5A50;
+  color: var(--emerald-700);
+}
+html[data-theme="dark"] .btn-danger {
+  background: transparent;
+  color: var(--red);
+  border-color: #6A3A3E;
+}
+html[data-theme="dark"] .btn-danger:hover { background: var(--red-bg); }
+html[data-theme="dark"] .btn:disabled {
+  background: #1A2A3B;
+  color: #75899D;
+  border-color: #294054;
+}
+
+/* Badges */
+html[data-theme="dark"] .badge { background: var(--emerald-50); color: var(--emerald-700); }
+html[data-theme="dark"] .badge.demo { background: var(--gold-soft); color: var(--gold); border-color: #554620; }
+html[data-theme="dark"] .badge.pending,
+html[data-theme="dark"] .badge.in_review { background: var(--amber-bg); color: var(--amber); }
+html[data-theme="dark"] .badge.rejected { background: var(--red-bg); color: var(--red); }
+html[data-theme="dark"] .badge.approved,
+html[data-theme="dark"] .badge.verified { background: #0E372C; color: #6EE7B7; }
+html[data-theme="dark"] .badge.neutral,
+html[data-theme="dark"] .badge.joined { background: var(--surface-3); color: var(--muted); }
+html[data-theme="dark"] .badge.paused { background: var(--surface-3); color: var(--muted); }
+
+/* Forms */
+html[data-theme="dark"] .field > span { color: var(--navy); }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: var(--input-bg);
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #7F94A9; }
+html[data-theme="dark"] input:hover,
+html[data-theme="dark"] select:hover,
+html[data-theme="dark"] textarea:hover { border-color: #4C6C88; }
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+html[data-theme="dark"] select option { background: var(--surface); color: var(--text); }
+html[data-theme="dark"] .check { color: var(--text); }
+html[data-theme="dark"] .form-error { background: var(--red-bg); color: var(--red); }
+
+/* Notices and states */
+html[data-theme="dark"] .notice {
+  background: var(--emerald-50);
+  border-color: #1F4A41;
+  color: #A7F3D0;
+}
+html[data-theme="dark"] .notice.warn { background: var(--amber-bg); border-color: #554420; color: #FCDCA0; }
+html[data-theme="dark"] .notice.error { background: var(--red-bg); border-color: #63353A; color: #FEC5C0; }
+html[data-theme="dark"] .state {
+  background: var(--surface);
+  border-color: #33506A;
+}
+html[data-theme="dark"] .state .icon { background: var(--emerald-50); color: var(--emerald-700); }
+html[data-theme="dark"] .state.error { background: #1B1A24; border-color: #63353A; }
+html[data-theme="dark"] .state.error .icon { background: var(--red-bg); color: var(--red); }
+html[data-theme="dark"] .skeleton {
+  background: linear-gradient(90deg, #142640 25%, #1A314B 40%, #142640 60%);
+  background-size: 300% 100%;
+}
+
+/* Toasts, dialogs */
+html[data-theme="dark"] .toast { background: #0E2033; color: #E8F2FA; border-left-color: var(--emerald); }
+html[data-theme="dark"] dialog { background: var(--surface); color: var(--text); }
+html[data-theme="dark"] dialog::backdrop { background: rgba(2, 8, 16, .7); }
+html[data-theme="dark"] .close { background: var(--surface-2); color: var(--navy); }
+html[data-theme="dark"] .close:hover { background: var(--emerald-100); }
+
+/* Tables */
+html[data-theme="dark"] th { background: var(--table-head); color: var(--muted); }
+html[data-theme="dark"] th,
+html[data-theme="dark"] td { border-color: var(--line); }
+html[data-theme="dark"] tbody tr:hover td { background: var(--table-hover); }
+html[data-theme="dark"] code { color: #A7F3D0; }
+html[data-theme="dark"] pre { color: var(--text); }
+
+/* --------------------------------------------------------------------------
+   Authenticated app shell
+   -------------------------------------------------------------------------- */
+html[data-theme="dark"] .topbar {
+  background: var(--header-bg);
+  border-bottom-color: var(--line);
+}
+html[data-theme="dark"] .topbar .brand,
+html[data-theme="dark"] .topbar .user-name { color: var(--navy); }
+html[data-theme="dark"] .avatar {
+  background: linear-gradient(135deg, #10B981, #1C3A57);
+  color: #F6FFFB;
+}
+html[data-theme="dark"] .bottom-nav {
+  background: rgba(11, 23, 38, .96);
+  border-top-color: var(--line);
+}
+html[data-theme="dark"] .bottom-nav a { color: var(--muted); }
+html[data-theme="dark"] .bottom-nav a[aria-current="page"] {
+  background: var(--emerald-50);
+  color: var(--emerald-700);
+}
+html[data-theme="dark"] .subnav a {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--navy);
+}
+html[data-theme="dark"] .subnav a[aria-current="page"] {
+  background: #18304D;
+  border-color: #2C4A67;
+  color: #F2FAF7;
+}
+html[data-theme="dark"] .sidebar {
+  background: var(--surface);
+  border-right-color: var(--line);
+}
+html[data-theme="dark"] .sidebar nav a { color: var(--muted); }
+html[data-theme="dark"] .sidebar nav a:hover { background: var(--surface-2); color: var(--navy); }
+html[data-theme="dark"] .sidebar nav a[aria-current="page"] {
+  background: var(--emerald-50);
+  color: var(--emerald-700);
+  box-shadow: inset 3px 0 0 var(--emerald);
+}
+html[data-theme="dark"] .sidebar .brand-wordmark .brand-earn { color: var(--navy); }
+
+/* Dashboard signature surfaces */
+html[data-theme="dark"] .welcome {
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(16, 185, 129, .2), transparent 60%),
+    linear-gradient(135deg, #12243A, #10333B);
+}
+html[data-theme="dark"] .balance {
+  background: linear-gradient(135deg, #12243A, #10333B);
+}
+html[data-theme="dark"] .welcome h2,
+html[data-theme="dark"] .balance h2 { color: #F4FBF8; }
+html[data-theme="dark"] .welcome .btn-ghost {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .28);
+  color: #F4FBF8;
+}
+html[data-theme="dark"] .invite {
+  background: linear-gradient(135deg, #0B5C46, #0E8B69);
+}
+html[data-theme="dark"] .invite .btn-ghost {
+  background: rgba(255, 255, 255, .1);
+  border-color: rgba(255, 255, 255, .35);
+  color: #F4FBF8;
+}
+
+/* Tabs, chips, lists, tables in app pages */
+html[data-theme="dark"] .tabs { background: var(--surface-3); }
+html[data-theme="dark"] .tab { color: var(--muted); }
+html[data-theme="dark"] .tab[aria-selected="true"] {
+  background: var(--surface-2);
+  color: var(--navy);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+html[data-theme="dark"] .chip {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--navy);
+}
+html[data-theme="dark"] .chip:hover { border-color: var(--emerald); }
+html[data-theme="dark"] .chip[aria-pressed="true"] {
+  background: #18304D;
+  border-color: #2C4A67;
+  color: #F2FAF7;
+}
+html[data-theme="dark"] .track-item { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .meter { background: #1B334B; }
+html[data-theme="dark"] .quote {
+  background: var(--surface-2);
+  color: var(--text);
+  border-left-color: var(--emerald);
+}
+html[data-theme="dark"] .todo li { background: var(--surface-2); }
+html[data-theme="dark"] .linkbox input { background: var(--surface-2); color: var(--text); }
+html[data-theme="dark"] .numbered li::before { background: var(--emerald-50); color: var(--emerald-700); }
+html[data-theme="dark"] .dot-ico { background: var(--emerald-50); color: var(--emerald-700); }
+html[data-theme="dark"] .demo-strip { background: #0C1A2A; color: #A9BED2; }
+
+html[data-theme="dark"] .page-head .badge.neutral { background: var(--surface-3); color: var(--muted); }
+
+/* --------------------------------------------------------------------------
+   Landing page
+   -------------------------------------------------------------------------- */
+html[data-theme="dark"] .site-header {
+  background: var(--header-bg);
+  border-bottom-color: var(--line);
+}
+html[data-theme="dark"] .site-header.scrolled {
+  background: var(--header-bg-strong);
+  box-shadow: 0 8px 28px -18px rgba(0, 0, 0, .8);
+}
+html[data-theme="dark"] .site-nav {
+  background: var(--surface);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .site-nav a:not(.btn) { color: var(--navy); }
+html[data-theme="dark"] .site-nav a:not(.btn):hover {
+  color: var(--emerald-700);
+  background: var(--emerald-50);
+}
+html[data-theme="dark"] .site-header .brand { color: var(--navy); }
+html[data-theme="dark"] .site-header .brand-wordmark .brand-earn { color: var(--navy); }
+
+html[data-theme="dark"] section.alt,
+html[data-theme="dark"] .cta-band { background: #0D1D2F; }
+html[data-theme="dark"] .kicker { color: #34D399; }
+html[data-theme="dark"] .ticks li { color: #B7C8D9; }
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .trust { background: #102235; }
+html[data-theme="dark"] .visual-card,
+html[data-theme="dark"] .mock {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+html[data-theme="dark"] .mock li {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--navy);
+}
+html[data-theme="dark"] .mock .amount { color: var(--navy); }
+html[data-theme="dark"] .mock-meta { border-top-color: var(--line); }
+html[data-theme="dark"] .task-preview .tag { background: var(--surface-3); color: var(--muted); }
+html[data-theme="dark"] .task-preview strong { color: var(--navy); }
+html[data-theme="dark"] .benefit .ico { background: var(--emerald-50); color: var(--emerald-700); }
+html[data-theme="dark"] .faq summary { color: var(--navy); }
+html[data-theme="dark"] .faq summary:hover { color: var(--emerald-700); }
+html[data-theme="dark"] .faq details { border-color: var(--line); }
+html[data-theme="dark"] .faq details p { color: var(--muted); }
+html[data-theme="dark"] .steps-grid,
+html[data-theme="dark"] .benefits-grid,
+html[data-theme="dark"] .faq,
+html[data-theme="dark"] .step,
+html[data-theme="dark"] .benefit { border-color: var(--line); }
+
+html[data-theme="dark"] .site-footer { background: #08131F; }
+html[data-theme="dark"] .site-footer .brand-wordmark .brand-earn { color: #F7FAF9; }
+html[data-theme="dark"] .legal { border-top-color: rgba(255, 255, 255, .1); }
+
+/* --------------------------------------------------------------------------
+   Theme toggle
+   -------------------------------------------------------------------------- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 5px 10px 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--navy);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .18s var(--theme-ease), background-color .18s var(--theme-ease), color .18s var(--theme-ease);
+}
+.theme-toggle:hover { border-color: var(--emerald); color: var(--emerald-700); }
+.theme-toggle:active { transform: scale(.98); }
+.theme-toggle__track {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--navy);
+  overflow: hidden;
+  flex: none;
+}
+.theme-toggle__icon {
+  width: 16px;
+  height: 16px;
+  grid-area: 1 / 1;
+  transition: transform .32s var(--theme-ease), opacity .2s var(--theme-ease);
+}
+.theme-toggle__icon--sun { opacity: 1; transform: rotate(0) scale(1); }
+.theme-toggle__icon--moon { opacity: 0; transform: rotate(-35deg) scale(.7); }
+.theme-toggle[data-theme-state="dark"] .theme-toggle__icon--sun { opacity: 0; transform: rotate(35deg) scale(.7); }
+.theme-toggle[data-theme-state="dark"] .theme-toggle__icon--moon { opacity: 1; transform: rotate(0) scale(1); }
+.theme-toggle[data-theme-state="dark"] .theme-toggle__track { background: #1A314B; color: #F5B942; }
+.theme-toggle--compact { padding: 4px; border-radius: 999px; }
+.theme-toggle--compact .theme-toggle__label { display: none; }
+
+@media (max-width: 639px) {
+  .theme-toggle__label { display: none; }
+  .theme-toggle { padding: 4px; }
+}
+
+/* --------------------------------------------------------------------------
+   Theme transition. Only enabled after the first apply, so nothing animates
+   on a cold load.
+   -------------------------------------------------------------------------- */
+html.theme-ready,
+html.theme-ready body,
+html.theme-ready .card,
+html.theme-ready .topbar,
+html.theme-ready .sidebar,
+html.theme-ready .bottom-nav,
+html.theme-ready .site-header,
+html.theme-ready .site-nav,
+html.theme-ready .visual-card,
+html.theme-ready .mock,
+html.theme-ready .mock li,
+html.theme-ready input,
+html.theme-ready select,
+html.theme-ready textarea,
+html.theme-ready dialog,
+html.theme-ready .state,
+html.theme-ready .tabs,
+html.theme-ready .tab,
+html.theme-ready .chip,
+html.theme-ready .track-item,
+html.theme-ready th,
+html.theme-ready td {
+  transition:
+    background-color .22s var(--theme-ease),
+    border-color .22s var(--theme-ease),
+    color .22s var(--theme-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-ready,
+  html.theme-ready body,
+  html.theme-ready .card,
+  html.theme-ready .topbar,
+  html.theme-ready .sidebar,
+  html.theme-ready .bottom-nav,
+  html.theme-ready .site-header,
+  html.theme-ready .site-nav,
+  html.theme-ready .visual-card,
+  html.theme-ready .mock,
+  html.theme-ready .mock li,
+  html.theme-ready input,
+  html.theme-ready select,
+  html.theme-ready textarea,
+  html.theme-ready dialog,
+  html.theme-ready .state,
+  html.theme-ready .tabs,
+  html.theme-ready .tab,
+  html.theme-ready .chip,
+  html.theme-ready .track-item,
+  html.theme-ready th,
+  html.theme-ready td,
+  .theme-toggle,
+  .theme-toggle__icon {
+    transition: none !important;
+  }
+}
+
+/* Keep the page-transition loader on the active theme. */
+html[data-theme="dark"] .ec-page-transition { --ec-pt-bg: #0B1726; }
+html[data-theme="dark"] .ec-pt-status { color: #EEF5FB; }
+html[data-theme="dark"] .ec-page-transition {
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 40%, rgba(16, 185, 129, .14) 0%, rgba(11, 23, 38, 0) 70%),
+    var(--ec-pt-bg);
+}
