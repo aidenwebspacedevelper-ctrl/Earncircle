@@ -30,8 +30,15 @@
     const forgot = $('#forgot-form'), recovery = $('#recovery-form');
     const showRecovery = () => {
       login.hidden = true; forgot.hidden = true; resendBox.hidden = true; recovery.hidden = false;
+      // Old login notices (resend, reset confirmation) do not belong to recovery.
+      notice.hidden = true;
       document.querySelectorAll('[data-mode="real"], [data-mode="demo"]').forEach((el) => { if (!recovery.contains(el)) el.hidden = true; });
+      // The page header and create-account link belong to the login state, not recovery.
+      const head = document.querySelector('.auth-head');
+      if (head) head.hidden = true;
+      document.querySelectorAll('.auth-switch').forEach((el) => { el.hidden = true; });
       $('h1').textContent = 'Reset your password';
+      document.title = 'Reset your password · EarnCircle';
     };
 
     if (real) {
@@ -73,8 +80,29 @@
       busy(e.target, false);
     });
 
-    $('#forgot').addEventListener('click', () => { forgot.hidden = false; forgot.elements.email.value = f.email.value; forgot.elements.email.focus(); });
-    $('#forgot-cancel').addEventListener('click', () => { forgot.hidden = true; });
+    const head = document.querySelector('.auth-head');
+    const switchLinks = () => document.querySelectorAll('.auth-switch');
+    const showLoginView = () => {
+      login.hidden = false;
+      if (head) head.hidden = false;
+      switchLinks().forEach((el) => { el.hidden = false; });
+      document.title = 'Log in · EarnCircle';
+    };
+    $('#forgot').addEventListener('click', () => {
+      login.hidden = true;
+      if (head) head.hidden = true;
+      // A focused task: reset the password, or cancel. The signup link is noise.
+      switchLinks().forEach((el) => { el.hidden = true; });
+      forgot.hidden = false;
+      forgot.elements.email.value = f.email.value;
+      forgot.elements.email.focus();
+      document.title = 'Reset your password · EarnCircle';
+    });
+    $('#forgot-cancel').addEventListener('click', () => {
+      forgot.hidden = true;
+      showLoginView();
+      $('#forgot').focus();
+    });
     forgot.addEventListener('submit', async (e) => {
       e.preventDefault();
       formError(forgot, '');
@@ -83,6 +111,7 @@
         busy(btn, true, 'Sending…');
         await EC.auth.requestPasswordReset(forgot.elements.email.value);
         forgot.hidden = true;
+        showLoginView();
         note(notice, 'If that email has an account, a password reset link is on its way.');
       } catch (err) { formError(forgot, err.message); }
       busy(btn, false);
