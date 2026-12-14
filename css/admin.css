@@ -265,6 +265,10 @@
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
+
+@media (min-width: 1100px) {
+  .ec-rail__foot { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
 .ec-rail__util {
   display: flex;
   align-items: center;

@@ -21,6 +21,14 @@
     ]
   };
 
+  const PAGE_TITLES = {
+    'dashboard.html': 'Dashboard',
+    'campaign.html': 'Campaigns',
+    'tasks.html': 'Tasks',
+    'referrals.html': 'Referrals',
+    'wallet.html': 'Wallet'
+  };
+
   /* Admin navigation maps one-to-one to sections that actually exist in
      admin.js. No placeholder destinations. */
   const ADMIN_NAV = [
@@ -176,7 +184,6 @@
           <div class="ec-rail__foot">
             <div class="ec-rail__util">
               <span class="ec-rail__live"><span>Live data</span></span>
-              <span data-theme-slot data-compact-slot></span>
             </div>
 
             <div class="ec-profile" data-profile data-open="false">
@@ -209,7 +216,6 @@
               <strong data-admin-context>Overview</strong>
             </div>
             <div class="ec-admin__utilities">
-              <span data-theme-slot></span>
               <span class="ec-admin__user"><span class="avatar" aria-hidden="true">${initial}</span><span>${name}</span></span>
             </div>
           </header>
@@ -225,8 +231,16 @@
   function studentShell(user, page) {
     const items = NAV.student;
     const home = items[0][0];
+    const title = PAGE_TITLES[page] || 'Dashboard';
+    const name = esc(user.name || 'Student');
+    const email = esc(user.email || 'Student account');
+    const initial = esc((user.name || 'S').trim().charAt(0).toUpperCase() || 'S');
 
     const links = items.map(([href, label, d]) =>
+      `<a href="${href}" ${href === page ? 'aria-current="page"' : ''}>${icon(d)}<span>${label}</span></a>`
+    ).join('');
+
+    const bottomLinks = items.map(([href, label, d]) =>
       `<a href="${href}" ${href === page ? 'aria-current="page"' : ''}>${icon(d)}<span>${label}</span></a>`
     ).join('');
 
@@ -234,19 +248,36 @@
       <a class="skip" href="#main">Skip to content</a>
 
       <div class="shell">
-        <aside class="sidebar">
-          ${brandMarkup(home)}
-          <nav aria-label="Main">${links}</nav>
+        <aside class="sidebar" aria-label="Student workspace">
+          <div class="sidebar__head">
+            ${brandMarkup(home, 'sidebar__brand')}
+          </div>
+          <nav class="side-nav" aria-label="Main">${links}</nav>
+
+          <div class="sidebar__foot">
+            <div class="side-user">
+              <span class="avatar" aria-hidden="true">${initial}</span>
+              <span class="side-user__copy"><strong>${name}</strong><span>${email}</span></span>
+            </div>
+            <button class="side-logout" type="button" data-logout aria-label="Log out">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+              <span>Log out</span>
+            </button>
+          </div>
         </aside>
 
-        <div>
+        <div class="shell__main">
           <header class="topbar">
-            ${brandMarkup(home)}
-            <div class="user">
-              <span data-theme-slot></span>
-              <span class="avatar" aria-hidden="true">${esc((user.name || 'S').charAt(0).toUpperCase())}</span>
-              <span class="user-name">${esc(user.name)}</span>
-              <button class="btn btn-ghost btn-sm" id="logout" type="button">Log out</button>
+            <div class="topbar__brand">${brandMarkup(home, 'topbar__brandlink')}</div>
+            <div class="topbar__context">
+              <span>Student workspace</span>
+              <strong>${esc(title)}</strong>
+            </div>
+            <div class="topbar__tools">
+              <span class="topbar__user"><span class="avatar" aria-hidden="true">${initial}</span><span class="topbar__user-name">${name}</span></span>
+              <button class="topbar__logout" type="button" data-logout aria-label="Log out">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+              </button>
             </div>
           </header>
 
@@ -257,7 +288,7 @@
         </div>
       </div>
 
-      <nav class="bottom-nav" aria-label="Main mobile">${links}</nav>`;
+      <nav class="bottom-nav" aria-label="Main mobile">${bottomLinks}</nav>`;
   }
 
   function signOut() {
@@ -319,6 +350,7 @@
 
     function setCollapsed(value) {
       shellEl.dataset.collapsed = value ? 'true' : 'false';
+      document.body.dataset.railCollapsed = value ? 'true' : 'false';
       collapseBtn.setAttribute('aria-expanded', String(!value));
       collapseBtn.setAttribute('aria-label', value ? 'Expand navigation' : 'Collapse navigation');
       saveCollapsed(value);
@@ -469,6 +501,7 @@
 
     const collapsed = readCollapsed();
     shellEl.dataset.collapsed = collapsed ? 'true' : 'false';
+    document.body.dataset.railCollapsed = collapsed ? 'true' : 'false';
     collapseBtn.setAttribute('aria-expanded', String(!collapsed));
     collapseBtn.setAttribute('aria-label', collapsed ? 'Expand navigation' : 'Collapse navigation');
 
@@ -576,8 +609,7 @@
         e.preventDefault();
         $('#main').focus();
       });
-      const logout = $('#logout');
-      if (logout) logout.addEventListener('click', signOut);
+      $$('[data-logout]').forEach((button) => button.addEventListener('click', signOut));
     }
   }
 
