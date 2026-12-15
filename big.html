@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EarnCircle | Brand Drops, Human Review &amp; Instant Wallet Payouts</title>
+<meta name="description" content="EarnCircle connects Lagos businesses with young people through verified Brand Drops. Free for Circle Members. Every submission is human-reviewed before wallet payouts are released. Join the Wave 0 waitlist.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="EarnCircle | Brand Drops, Human Review & Instant Wallet Payouts">
+<meta property="og:description" content="Clear Brand Drops, verified budgets, and human review before any wallet reward is paid. Join the EarnCircle Wave 0 waitlist in Lagos.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='94' fill='%2310B981'/%3E%3Cpath d='M77 58v84M123 58v84M77 58l46 84M64 88h72M64 112h72' fill='none' stroke='%23fff' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='100' cy='26' r='7' fill='%23F5B942'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* EarnCircle Brand Identity v2.1: Emerald, Deep Navy, Mint, White, Slate, Gold */
+:root {
+  color-scheme: light;
+  --emerald: #10B981;
+  --emerald-dark: #059669;
+  --navy: #12243A;
+  --mint: #D1FAE5;
+  --mint-soft: #ECFDF5;
+  --white: #FFFFFF;
+  --slate: #64748B;
+  --slate-ink: #5E6D83;
+  --gold: #F5B942;
+  --line: rgba(18, 36, 58, .14);
+  --line-strong: rgba(18, 36, 58, .26);
+  --on-dark: rgba(255, 255, 255, .74);
+  --on-dark-line: rgba(255, 255, 255, .20);
+  --display: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --shadow: 0 26px 60px -44px rgba(18, 36, 58, .55);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--navy);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--white); pointer-events: none; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, .wordmark, .figure {
+  margin: 0;
+  font-family: var(--display);
+  color: var(--navy);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.5rem, 5.8vw, 4.45rem); font-weight: 800; }
+h2 { font-size: clamp(1.9rem, 3.7vw, 2.9rem); font-weight: 800; }
+h3 { font-size: 1.12rem; font-weight: 700; line-height: 1.3; letter-spacing: -.018em; }
+p { margin: 0; }
+a { color: inherit; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 3px; }
+.partners :focus-visible { outline-color: var(--mint); }
+::selection { background: var(--mint); color: var(--navy); }
+[hidden] { display: none !important; }
+
+.wrap { width: min(1160px, 100%); margin-inline: auto; padding-left: max(clamp(1.1rem, 4vw, 2.5rem), env(safe-area-inset-left, 0px)); padding-right: max(clamp(1.1rem, 4vw, 2.5rem), env(safe-area-inset-right, 0px)); }
+section { padding-block: clamp(4.5rem, 9vw, 8rem); scroll-margin-top: calc(5.5rem + env(safe-area-inset-top, 0px)); }
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -5rem;
+  z-index: 100;
+  padding: .7rem 1rem;
+  border-radius: 6px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: .88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform .2s ease;
+}
+.skip-link:focus { transform: translateY(6rem); }
+
+/* Wordmark and Naira mark */
+.brand, .footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--navy);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.06rem;
+  letter-spacing: -.035em;
+  text-decoration: none;
+}
+.ec-logo { width: 34px; height: 34px; flex: none; }
+.ec-logo__orbit { transform-box: view-box; transform-origin: 100px 100px; transform: rotate(0deg); }
+.ec-logo.is-orbiting .ec-logo__orbit { animation: ec-orbit 8s linear infinite; }
+@keyframes ec-orbit { to { transform: rotate(360deg); } }
+
+/* Navigation */
+.site-nav {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: rgba(255, 255, 255, .93);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.site-nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; }
+.nav-links { display: flex; align-items: center; gap: 1.7rem; font-size: .9rem; font-weight: 500; color: var(--slate-ink); }
+.nav-links a { position: relative; padding-block: .35rem; text-decoration: none; transition: color .18s ease; }
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--emerald);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  transition: transform .18s ease, opacity .18s ease;
+}
+.nav-links a:hover { color: var(--navy); }
+.nav-links a:hover::after, .nav-links a:focus-visible::after { transform: scaleX(1); opacity: 1; }
+@media (max-width: 860px) { .nav-links { display: none; } .site-nav .btn-sm { min-height: 44px; } }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .88rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-family: var(--body);
+  font-size: .94rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: .7; cursor: wait; transform: none; }
+.btn-primary { background: var(--emerald); color: var(--navy); }
+.btn-primary:hover { box-shadow: 0 10px 24px -14px rgba(16, 185, 129, .8); }
+.btn-ghost { background: transparent; color: var(--navy); border-color: var(--line-strong); }
+.btn-ghost:hover { border-color: var(--navy); }
+.btn-sm { min-height: 40px; padding: .65rem .95rem; font-size: .85rem; }
+
+/* Shared section furniture */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-family: var(--body);
+  font-size: .74rem;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+.eyebrow::before { content: ""; width: 1.8rem; height: 2px; background: var(--emerald); }
+.section-head { display: grid; gap: 1rem; max-width: 47rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.section-head .lede, .lede { max-width: 62ch; color: var(--slate-ink); font-size: 1.04rem; }
+.lede { font-size: 1.12rem; }
+.hl { position: relative; white-space: nowrap; color: var(--navy); }
+.hl::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: .12em; background: var(--emerald); border-radius: 1px; }
+.check { color: var(--emerald); font-weight: 700; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); flex: none; }
+
+/* Scroll reveal */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity .45s ease, transform .6s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+.js [data-reveal].is-revealed { opacity: 1; transform: translate3d(0, 0, 0); }
+.js [data-reveal].delay-1 { --reveal-delay: .07s; }
+.js [data-reveal].delay-2 { --reveal-delay: .14s; }
+.js [data-reveal].delay-3 { --reveal-delay: .21s; }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .ec-logo.is-orbiting .ec-logo__orbit { animation: none; }
+  .btn, .btn:hover, .btn:active, .skip-link { transition: none; transform: none; }
+  .nav-links a, .nav-links a::after { transition: none; }
+}
+
+/* Hero */
+.hero { padding-block: clamp(3.5rem, 7vw, 6.2rem) clamp(4.5rem, 9vw, 7.5rem); scroll-margin-top: calc(5rem + env(safe-area-inset-top, 0px)); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(2.5rem, 5.5vw, 4.5rem); align-items: center; }
+.hero-grid > * { min-width: 0; }
+.hero-copy { display: grid; gap: 1.35rem; max-width: 46rem; }
+.hero-kicker { display: inline-flex; align-items: center; gap: .55rem; width: fit-content; font-size: .76rem; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--slate-ink); }
+.hero .lede { color: var(--slate-ink); max-width: 58ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: .2rem; }
+.hero-proof { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; margin-top: .3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: .86rem; color: var(--slate-ink); }
+.hero-proof span { display: inline-flex; align-items: center; gap: .45rem; }
+.hero-proof b { color: var(--navy); font-weight: 600; }
+.hero-visual { position: relative; min-width: 0; }
+
+/* Interactive Ecosystem Simulator Card */
+.sim-card {
+  position: relative;
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.45rem;
+  background: var(--white);
+  border: 1px solid var(--line-strong);
+  border-top: 4px solid var(--emerald);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.sim-tag {
+  position: absolute;
+  top: 0;
+  right: 1.25rem;
+  padding: .28rem .65rem;
+  border-radius: 0 0 8px 8px;
+  background: var(--navy);
+  color: var(--mint);
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+.sim-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  animation: pulseDot 1.6s infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .4; transform: scale(.8); }
+}
+
+/* Top Flow Nodes (Brand -> Task -> Review -> Wallet) */
+.sim-nodes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .45rem;
+  padding-top: .9rem;
+}
+.sim-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  padding: .55rem .25rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #F8FAFC;
+  color: var(--slate-ink);
+  font-size: .66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+.sim-node-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--slate-ink);
+  transition: all .25s ease;
+}
+.sim-node.is-active {
+  background: var(--mint-soft);
+  border-color: var(--emerald);
+  color: var(--navy);
+  transform: translateY(-2px);
+}
+.sim-node.is-active .sim-node-icon {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: var(--navy);
+}
+.sim-node.is-passed .sim-node-icon {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--white);
+}
+
+/* Progress Track Bar */
+.sim-progress {
+  height: 3px;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.sim-progress-fill {
+  height: 100%;
+  width: 20%;
+  background: var(--emerald);
+  transition: width .45s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Dynamic Stage Viewport */
+.sim-stage-box {
+  background: #F8FAFC;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .75rem;
+  position: relative;
+}
+.sim-stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--slate-ink);
+}
+.sim-badge {
+  padding: .2rem .5rem;
+  border-radius: 99px;
+  font-size: .65rem;
+  font-weight: 700;
+  background: var(--mint);
+  color: var(--navy);
+}
+.sim-badge.is-gold {
+  background: rgba(245, 185, 66, .35);
+  color: var(--navy);
+}
+.sim-stage-title {
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.25;
+}
+.sim-stage-desc {
+  font-size: .83rem;
+  color: var(--slate-ink);
+  line-height: 1.45;
+}
+
+/* Interactive Wallet Bar with Tap Hand & Floating Coin */
+.wallet-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem;
+  padding: .9rem 1rem;
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 12px;
+  transition: transform .2s ease, box-shadow .25s ease;
+}
+.wallet-bar.is-credited {
+  box-shadow: 0 12px 28px -10px rgba(16, 185, 129, .65);
+}
+.wallet-info {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+.wallet-lbl {
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .68);
+}
+.wallet-bal-row {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.wallet-bal {
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+  transition: color .25s ease, transform .25s ease;
+}
+.wallet-bal.bump {
+  color: var(--gold);
+  transform: scale(1.06);
+}
+.coin-pop {
+  position: absolute;
+  left: 4.5rem;
+  top: .2rem;
+  padding: .18rem .48rem;
+  border-radius: 99px;
+  background: var(--gold);
+  color: var(--navy);
+  font-family: var(--display);
+  font-size: .74rem;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px) scale(.85);
+}
+.coin-pop.animate {
+  animation: floatCoin 1.35s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+@keyframes floatCoin {
+  0% { opacity: 0; transform: translateY(10px) scale(.85); }
+  25% { opacity: 1; transform: translateY(-14px) scale(1.05); }
+  80% { opacity: 1; transform: translateY(-24px) scale(1); }
+  100% { opacity: 0; transform: translateY(-32px) scale(.95); }
+}
+
+.wallet-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .62rem .92rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .1);
+  color: rgba(255, 255, 255, .75);
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .22s ease;
+}
+.wallet-btn.is-ready {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: var(--navy);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, .28);
+}
+.wallet-btn.is-tapped {
+  transform: scale(.92);
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy);
+}
+.wallet-btn.is-paid {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: var(--navy);
+}
+
+/* Animated Hand Cursor Tapping Wallet */
+.tap-cursor {
+  position: absolute;
+  right: 1.35rem;
+  bottom: -.55rem;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(14px, 14px) scale(1);
+  z-index: 5;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35));
+}
+.tap-cursor.is-tapping {
+  animation: handTap 1.3s ease-in-out forwards;
+}
+@keyframes handTap {
+  0% { opacity: 0; transform: translate(16px, 16px) scale(1.05); }
+  30% { opacity: 1; transform: translate(0, 0) scale(1); }
+  52% { opacity: 1; transform: translate(-2px, -3px) scale(.84); }
+  72% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(10px, 10px) scale(1); }
+}
+
+.tap-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  border: 2px solid var(--gold);
+  opacity: 0;
+  pointer-events: none;
+}
+.tap-ripple.pulse {
+  animation: rippleOut .65s ease-out forwards;
+}
+@keyframes rippleOut {
+  0% { opacity: .9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.38); }
+}
+
+.task-note { margin-top: .85rem; color: var(--slate-ink); font-size: .74rem; line-height: 1.5; text-align: center; }
+
+@media (max-width: 980px) {
+  .hero-grid { grid-template-columns: 1fr; align-items: start; }
+  .hero-visual { width: min(100%, 500px); margin-inline: auto; }
+}
+@media (max-width: 440px) {
+  .sim-nodes { gap: .3rem; }
+  .sim-node { font-size: .58rem; padding: .45rem .15rem; }
+  .wallet-bar { flex-wrap: wrap; }
+}
+
+/* Opportunity */
+.opportunity { background: var(--mint); border-block: 1px solid rgba(16, 185, 129, .2); }
+.opportunity .section-head .lede { color: rgba(18, 36, 58, .76); }
+.opportunity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 4.5rem); }
+.opportunity-grid > * { min-width: 0; }
+.opportunity-col { display: grid; align-content: start; gap: 1.15rem; padding-top: 1.2rem; border-top: 1px solid rgba(18, 36, 58, .3); }
+.col-label { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font-size: .72rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--navy); }
+.col-label::after { content: attr(data-num); font-family: var(--display); font-size: 2.1rem; font-weight: 800; line-height: 1; letter-spacing: -.06em; color: rgba(18, 36, 58, .22); }
+.opportunity-col h3 { max-width: 22ch; font-size: clamp(1.35rem, 2.4vw, 1.75rem); font-weight: 800; }
+.opportunity-col > p { max-width: 44ch; color: rgba(18, 36, 58, .76); font-size: .96rem; }
+.point-list { display: grid; margin: .2rem 0 0; padding: 0; list-style: none; border-top: 1px solid rgba(18, 36, 58, .18); }
+.point-list li { display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: .8rem; padding: .95rem 0; border-bottom: 1px solid rgba(18, 36, 58, .18); color: rgba(18, 36, 58, .78); font-size: .92rem; line-height: 1.55; }
+.point-list li::before { content: ""; width: 7px; height: 7px; margin-top: .55rem; border-radius: 1px; background: var(--emerald); }
+.point-list b { color: var(--navy); font-weight: 600; }
+@media (max-width: 800px) { .opportunity-grid { grid-template-columns: 1fr; gap: 2.5rem; } }
+
+/* Integrity */
+.flow { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 2.2rem); }
+.flow::before { content: ""; position: absolute; top: 1.18rem; left: 0; right: 0; height: 1px; background: var(--line-strong); }
+.stage { position: relative; display: grid; align-content: start; gap: .6rem; padding-top: 3.35rem; }
+.stage::before {
+  content: attr(data-step);
+  position: absolute;
+  top: 0; left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.35rem; height: 2.35rem;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: var(--navy);
+  font-family: var(--display);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  z-index: 1;
+}
+.stage h3 { font-size: 1.02rem; }
+.stage p { color: var(--slate-ink); font-size: .9rem; line-height: 1.55; }
+.funding {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding: clamp(1.6rem, 4vw, 2.7rem);
+  background: var(--mint);
+  border: 1px solid rgba(16, 185, 129, .24);
+  border-radius: 18px;
+}
+.funding > * { min-width: 0; }
+.funding-copy { display: grid; gap: .75rem; align-content: start; }
+.funding-label { font-size: .68rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: rgba(18, 36, 58, .66); }
+.funding h3 { max-width: 18ch; font-size: clamp(1.4rem, 2.5vw, 1.9rem); font-weight: 800; }
+.funding-copy p { max-width: 44ch; color: rgba(18, 36, 58, .78); font-size: .95rem; }
+.meter { display: grid; gap: 1.1rem; }
+.meter-row { display: grid; gap: .38rem; }
+.meter-label { display: flex; justify-content: space-between; gap: 1rem; font-size: .8rem; font-weight: 600; color: var(--navy); }
+.meter-label span:last-child { font-family: var(--display); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.bar { height: 9px; overflow: hidden; border: 1px solid rgba(18, 36, 58, .14); border-radius: 2px; background: var(--white); }
+.bar i { display: block; height: 100%; }
+.bar .t { width: 100%; background: rgba(18, 36, 58, .17); }
+.bar .v { width: 62%; background: var(--emerald); }
+.bar .p { width: 41%; background: var(--gold); }
+.meter small { color: rgba(18, 36, 58, .66); font-size: .72rem; }
+@media (max-width: 900px) {
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+  .flow::before { display: none; }
+  .stage { padding-top: 0; padding-left: 3.25rem; min-height: 2.35rem; }
+  .stage::before { top: 0; }
+  .funding { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .flow { grid-template-columns: 1fr; gap: 1.75rem; }
+  .flow::before { display: block; top: 0; bottom: 0; left: 1.17rem; right: auto; width: 1px; height: auto; }
+  .stage { padding-left: 3.35rem; }
+}
+
+/* Who can join */
+.join-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+.join-grid > * { min-width: 0; }
+.join-intro { display: grid; gap: 1.2rem; align-content: start; }
+.join-intro h2 { max-width: 16ch; }
+.join-intro p { max-width: 42ch; color: var(--slate-ink); font-size: .98rem; }
+.join-intro b { color: var(--navy); font-weight: 600; }
+.join-figure { display: flex; align-items: baseline; gap: .7rem; margin-block: .2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.join-figure span { font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--slate-ink); }
+.join-figure strong { font-family: var(--display); font-size: clamp(3.4rem, 7.5vw, 5.8rem); font-weight: 800; line-height: .85; letter-spacing: -.07em; color: var(--navy); font-variant-numeric: tabular-nums; }
+.join-list { display: grid; border-top: 1px solid var(--line-strong); }
+.persona { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 1rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line); }
+.persona-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--mint); color: var(--emerald); }
+.persona-icon svg { width: 25px; height: 25px; }
+.persona h3 { margin-bottom: .25rem; font-size: 1.04rem; }
+.persona p { max-width: 46ch; color: var(--slate-ink); font-size: .91rem; }
+@media (max-width: 900px) { .join-grid { grid-template-columns: 1fr; } }
+
+/* Founding partners */
+.partners { background: var(--navy); color: var(--white); }
+.partners .eyebrow { color: var(--mint); }
+.partners .eyebrow::before { background: var(--mint); }
+.partners h2 { color: var(--white); }
+.partner-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+.partner-grid > * { min-width: 0; }
+.partner-copy { display: grid; gap: 1.25rem; align-content: start; }
+.partner-lede { max-width: 48ch; color: var(--on-dark); font-size: 1.02rem; }
+.partner-copy .btn { justify-self: start; }
+.partner-note { max-width: 44ch; color: rgba(255, 255, 255, .6); font-size: .78rem; line-height: 1.55; }
+.perks { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--on-dark-line); counter-reset: perk; }
+.perks li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 .9rem; padding: 1.1rem 0; border-bottom: 1px solid var(--on-dark-line); }
+.perks li::before { grid-column: 1; grid-row: 1 / span 2; counter-increment: perk; content: counter(perk, decimal-leading-zero); padding-top: .1rem; font-family: var(--display); font-size: .72rem; font-weight: 800; letter-spacing: -.01em; color: var(--emerald); }
+.perks li:last-child::before { color: var(--gold); }
+.perks b { grid-column: 2; grid-row: 1; display: block; margin-bottom: .15rem; color: var(--white); font-size: .96rem; font-weight: 600; }
+.perks span { grid-column: 2; grid-row: 2; color: var(--on-dark); font-size: .88rem; line-height: 1.5; }
+@media (max-width: 900px) { .partner-grid { grid-template-columns: 1fr; } }
+
+/* Waitlist */
+.waitlist-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.waitlist-grid > * { min-width: 0; }
+.waitlist-showcase {
+  display: grid;
+  gap: 1.4rem;
+  align-content: start;
+  padding: clamp(1.7rem, 4vw, 2.7rem);
+  background: var(--mint);
+  border: 1px solid rgba(16, 185, 129, .24);
+  border-radius: 18px;
+}
+.waitlist-showcase .ec-logo { width: clamp(96px, 14vw, 128px); height: auto; }
+.waitlist-showcase h2 { max-width: 14ch; }
+.waitlist-showcase > div > p:not(.eyebrow) { max-width: 42ch; color: rgba(18, 36, 58, .78); font-size: .96rem; }
+.waitlist-facts { display: grid; gap: .55rem; padding-top: 1.1rem; border-top: 1px solid rgba(18, 36, 58, .2); font-size: .86rem; color: var(--navy); }
+.waitlist-facts span { display: inline-flex; align-items: center; gap: .5rem; }
+.waitlist-facts b { font-weight: 600; }
+
+/* Dual Role Tabs in Waitlist Form */
+.role-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .4rem;
+  padding: .32rem;
+  background: #F1F5F9;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.role-tab {
+  padding: .62rem .75rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--slate-ink);
+  font-family: var(--display);
+  font-size: .84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.role-tab[aria-selected="true"] {
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: 0 4px 12px -4px rgba(18, 36, 58, .45);
+}
+
+.wl-form {
+  display: grid;
+  gap: 1.05rem;
+  padding: clamp(1.5rem, 3.5vw, 2rem);
+  background: var(--white);
+  border: 1px solid var(--line-strong);
+  border-top: 4px solid var(--emerald);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.form-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.form-head h3 { font-size: 1.12rem; }
+.form-head span { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--emerald-dark); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field { display: grid; gap: .38rem; min-width: 0; }
+label { font-size: .82rem; font-weight: 600; color: var(--navy); }
+label .opt { color: var(--slate-ink); font-weight: 400; }
+input, select {
+  width: 100%;
+  min-width: 0;
+  padding: .78rem .85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--navy);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.4;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+input::placeholder { color: var(--slate-ink); opacity: 1; }
+input:focus, select:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(16, 185, 129, .22); }
+input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #B42318; }
+.err { min-height: 0; color: #B42318; font-size: .78rem; line-height: 1.4; }
+.err:empty { display: none; }
+.fine { color: var(--slate-ink); font-size: .77rem; line-height: 1.5; }
+.done { display: grid; gap: .85rem; padding: clamp(1.5rem, 3.5vw, 2rem); background: var(--mint); border: 1px solid rgba(16, 185, 129, .3); border-radius: 16px; }
+.done:focus { outline: none; }
+.done h3 { color: var(--navy); font-size: 1.3rem; }
+.done p { color: rgba(18, 36, 58, .82); font-size: .94rem; }
+.done-box {
+  padding: 1rem;
+  background: var(--white);
+  border-radius: 12px;
+  border: 1px solid rgba(18, 36, 58, .15);
+  display: grid;
+  gap: .65rem;
+}
+.done-box p { font-size: .86rem; color: var(--navy); }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--line); padding-top: 2rem; padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px)); color: var(--slate-ink); font-size: .82rem; }
+.site-footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.footer-brand { font-size: .95rem; }
+.footer-brand .ec-logo { width: 24px; height: 24px; }
+.footer-meta { display: flex; flex-wrap: wrap; gap: .35rem 1.3rem; }
+
+@media print {
+  .site-nav { position: static; }
+  .js [data-reveal] { opacity: 1; transform: none; }
+  .ec-logo.is-orbiting .ec-logo__orbit { animation: none; }
+}
+
+@media (max-width: 900px) {
+  .waitlist-grid { grid-template-columns: 1fr; }
+  .waitlist-showcase { padding: clamp(1.6rem, 5vw, 2.4rem); }
+}
+@media (max-width: 520px) {
+  .row { grid-template-columns: 1fr; }
+  .form-head { align-items: flex-start; flex-direction: column; gap: .25rem; }
+  .hero-proof { display: grid; gap: .5rem; }
+  .site-footer .wrap { align-items: flex-start; flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="EarnCircle home">
+      <svg class="ec-logo" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <circle cx="100" cy="100" r="94" fill="#10B981"/>
+        <path d="M100 26a74 74 0 1 1-60.6 116.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".42"/>
+        <g fill="none" stroke="#FFFFFF" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M77 58v84M123 58v84M77 58l46 84"/>
+          <path d="M64 88h72M64 112h72" stroke-width="10"/>
+        </g>
+        <g class="ec-logo__orbit"><circle cx="100" cy="26" r="7" fill="#F5B942"/></g>
+      </svg>
+      <span>EarnCircle</span>
+    </a>
+    <div class="nav-links">
+      <a href="#opportunity">How it works</a>
+      <a href="#integrity">Integrity</a>
+      <a href="#join">Circle Members</a>
+      <a href="#partners">Growth Partners</a>
+    </div>
+    <a class="btn btn-primary btn-sm" href="#waitlist" data-select-role="earner">Join Wave 0</a>
+  </div>
+</nav>
+
+<main id="main" tabindex="-1">
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-kicker" data-reveal><span class="dot"></span>Wave 0 Pre-Launch · Lagos, Nigeria</p>
+      <h1 data-reveal class="delay-1">Brand Drops. Human review. <span class="hl">Wallet payouts.</span></h1>
+      <p class="lede delay-2" data-reveal>EarnCircle connects Lagos businesses with young people through verified Brand Drops. Growth Partners fund the drop. Circle Members complete it. Every submission is reviewed by a person before your wallet pays out.</p>
+      <div class="hero-actions delay-3" data-reveal>
+        <a class="btn btn-primary" href="#waitlist" data-select-role="earner">Join as an Earner</a>
+        <a class="btn btn-ghost" href="#waitlist" data-select-role="partner">Launch a Brand Drop</a>
+      </div>
+      <div class="hero-proof delay-3" data-reveal>
+        <span><span class="check" aria-hidden="true">✓</span><b>₦0</b> to join, zero user fees</span>
+        <span><span class="check" aria-hidden="true">✓</span>100% human-reviewed proofs</span>
+        <span><span class="check" aria-hidden="true">✓</span>Direct Naira wallet payouts</span>
+      </div>
+    </div>
+
+    <!-- Interactive Live Ecosystem Animation -->
+    <div class="hero-visual delay-2" data-reveal>
+      <aside class="sim-card" id="eco-sim" aria-label="Interactive EarnCircle system preview">
+        <span class="sim-tag">Live system flow</span>
+
+        <!-- 4 Ecosystem Nodes -->
+        <div class="sim-nodes" role="tablist" aria-label="System stages">
+          <button type="button" class="sim-node is-active" data-step="0" aria-selected="true">
+            <span class="sim-node-icon" aria-hidden="true">1</span>
+            <span>Brand Drop</span>
+          </button>
+          <button type="button" class="sim-node" data-step="1" aria-selected="false">
+            <span class="sim-node-icon" aria-hidden="true">2</span>
+            <span>Proof Sent</span>
+          </button>
+          <button type="button" class="sim-node" data-step="2" aria-selected="false">
+            <span class="sim-node-icon" aria-hidden="true">3</span>
+            <span>Reviewed</span>
+          </button>
+          <button type="button" class="sim-node" data-step="3" aria-selected="false">
+            <span class="sim-node-icon" aria-hidden="true">4</span>
+            <span>Wallet Paid</span>
+          </button>
+        </div>
+
+        <div class="sim-progress" aria-hidden="true">
+          <div class="sim-progress-fill" id="sim-bar"></div>
+        </div>
+
+        <!-- Stage Story Viewport -->
+        <div class="sim-stage-box" aria-live="polite">
+          <div class="sim-stage-head">
+            <span id="sim-step-label">Step 01 · Growth Partner</span>
+            <span class="sim-badge" id="sim-badge">Funds Verified</span>
+          </div>
+          <div>
+            <p class="sim-stage-title" id="sim-title">Brand locks budget &amp; posts a Drop</p>
+            <p class="sim-stage-desc" id="sim-desc">A Lagos brand funds 120 spots at ₦1,500 per verified action. Budget is confirmed before going live.</p>
+          </div>
+        </div>
+
+        <!-- Interactive Wallet Bar with Tap Hand & Credit Animation -->
+        <div class="wallet-bar" id="wallet-bar">
+          <span class="coin-pop" id="coin-pop" aria-hidden="true">+₦1,500</span>
+          <div class="wallet-info">
+            <span class="wallet-lbl">Circle Member Wallet</span>
+            <div class="wallet-bal-row">
+              <span class="wallet-bal" id="wallet-bal">₦0.00</span>
+            </div>
+          </div>
+
+          <button type="button" class="wallet-btn" id="wallet-btn">
+            <span id="wallet-btn-text">Locked · In progress</span>
+            <span class="tap-ripple" id="tap-ripple" aria-hidden="true"></span>
+          </button>
+
+          <!-- Animated Tapping Finger SVG -->
+          <svg class="tap-cursor" id="tap-cursor" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M15 6a2.5 2.5 0 0 1 5 0v9h1.5a2.5 2.5 0 0 1 2.4 1.8l1.6 5.6A6 6 0 0 1 19.7 30h-5.4a6 6 0 0 1-5.2-3l-2.7-4.7a2.2 2.2 0 0 1 3.5-2.6l2.6 2.3V6Z" fill="#FFFFFF" stroke="#12243A" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </aside>
+      <p class="task-note">Watch the full loop or tap any step above. Rewards unlock only after human approval.</p>
+    </div>
+  </div>
+</header>
+
+<section class="opportunity" id="opportunity">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">How EarnCircle works</p>
+      <h2>One circle, two sides, clear expectations</h2>
+      <p class="lede">Growth Partners want real attention from active young audiences. Circle Members want transparent ways to earn. EarnCircle puts a verified Brand Drop between them.</p>
+    </div>
+    <div class="opportunity-grid">
+      <article class="opportunity-col" data-reveal>
+        <p class="col-label" data-num="01"><span>For Growth Partners (Businesses)</span></p>
+        <h3>Reach students &amp; young consumers on a budget you control</h3>
+        <ul class="point-list">
+          <li><span><b>Target verified audiences.</b> Put Brand Drops in front of university students and active digital consumers in Lagos.</span></li>
+          <li><span><b>Set a fixed campaign budget.</b> Decide the reward per drop and number of spots. You never spend more than you lock in.</span></li>
+          <li><span><b>Pay only for approved proof.</b> Funds are released strictly for submissions that pass human verification.</span></li>
+        </ul>
+      </article>
+      <article class="opportunity-col delay-1" data-reveal>
+        <p class="col-label" data-num="02"><span>For Circle Members (Users)</span></p>
+        <h3>Claim Brand Drops, submit proof, tap your wallet to cash out</h3>
+        <ul class="point-list">
+          <li><span><b>Browse live Brand Drops.</b> See the exact brand instruction, reward amount, and remaining spots upfront.</span></li>
+          <li><span><b>Complete and upload proof.</b> Follow the steps and submit your screenshot or receipt inside the app.</span></li>
+          <li><span><b>Tap wallet after approval.</b> Once human review clears your submission, your wallet credits immediately.</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="integrity" id="integrity">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Campaign integrity &amp; funding</p>
+      <h2>Funding you can see. Work that gets reviewed.</h2>
+      <p class="lede">Trust is the product. Every Brand Drop is verified before launch, and zero Naira leaves the pool until a person approves the proof.</p>
+    </div>
+    <div class="flow">
+      <article class="stage" data-step="01" data-reveal><h3>Drop verified</h3><p>Our team checks each Growth Partner and its Brand Drop rules before it goes live.</p></article>
+      <article class="stage delay-1" data-step="02" data-reveal><h3>Funds confirmed</h3><p>A campaign's funding target is tracked separately from the cash actually received and verified.</p></article>
+      <article class="stage delay-2" data-step="03" data-reveal><h3>Human review</h3><p>Each Circle Member's proof is checked by a real reviewer—never blindly auto-approved.</p></article>
+      <article class="stage delay-3" data-step="04" data-reveal><h3>Wallet credited</h3><p>Approved rewards hit your wallet immediately and pay out to your Nigerian bank account.</p></article>
+    </div>
+    <div class="funding" data-reveal>
+      <div class="funding-copy">
+        <p class="funding-label">Live Pool Transparency</p>
+        <h3>Target is not the same as verified</h3>
+        <p>A brand may plan a ₦500,000 campaign, but only money we have confirmed counts as available. Circle Members always see whether a Brand Drop is backed by verified funds.</p>
+      </div>
+      <div class="meter" aria-label="Example campaign funding">
+        <div class="meter-row">
+          <div class="meter-label"><span>Funding target</span><span>₦500,000</span></div>
+          <div class="bar"><i class="t"></i></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-label"><span>Verified funds</span><span>₦310,000</span></div>
+          <div class="bar"><i class="v"></i></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-label"><span>Paid to approved wallets</span><span>₦205,500</span></div>
+          <div class="bar"><i class="p"></i></div>
+        </div>
+        <small>Illustrative pool tracking. Every kobo is accounted for.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="join" id="join">
+  <div class="wrap join-grid">
+    <div class="join-intro" data-reveal>
+      <p class="eyebrow">Who can join?</p>
+      <h2>Built for Lagos's young, connected generation</h2>
+      <div class="join-figure"><span>Ages</span><strong>16–30</strong></div>
+      <p><b>Joining is 100% free.</b> No sign-up fee, no subscription, no hidden charges. Circle Members never pay to claim Brand Drops.</p>
+      <div><a class="btn btn-primary" href="#waitlist" data-select-role="earner">Save my Wave 0 spot</a></div>
+    </div>
+    <div class="join-list delay-1" data-reveal>
+      <article class="persona">
+        <span class="persona-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 15 20 8l16 7-16 7z"/><path d="M11 19v7c0 2 4 4 9 4s9-2 9-4v-7"/></svg>
+        </span>
+        <div><h3>University Students</h3><p>Earn between lectures across LASU, UNILAG, YABATECH and beyond with quick, verified Brand Drops.</p></div>
+      </article>
+      <article class="persona">
+        <span class="persona-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="13" width="28" height="19" rx="3"/><path d="M15 13V9h10v4"/></svg>
+        </span>
+        <div><h3>Young Professionals</h3><p>Pick up sponsored brand activities that fit your evenings and weekends.</p></div>
+      </article>
+      <article class="persona">
+        <span class="persona-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="11" y="5" width="18" height="30" rx="4"/><circle cx="20" cy="30" r="1.4" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <div><h3>Digital Consumers</h3><p>Already online, already testing apps and sharing opinions. Turn that activity into verified wallet rewards.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="partners" id="partners">
+  <div class="wrap partner-grid">
+    <div class="partner-copy" data-reveal>
+      <p class="eyebrow">Founding Growth Partners</p>
+      <h2>Run your first Brand Drop before public launch</h2>
+      <p class="partner-lede">We are onboarding a small group of early Lagos businesses and startups for Wave 0 pilot campaigns. Test real student acquisition with a controlled budget and direct team support.</p>
+      <a class="btn btn-primary" href="#waitlist" data-select-role="partner">Join the Partner Waitlist</a>
+      <p class="partner-note">Wave 0 partner slots are limited and reviewed to guarantee fast campaign completion.</p>
+    </div>
+    <ul class="perks" data-reveal>
+      <li><b>Guided Wave 0 pilot</b><span>Launch a focused test campaign with your exact target actions and budget cap.</span></li>
+      <li><b>Direct line to the founders</b><span>Work with us one-on-one while we configure, verify, and review your drop.</span></li>
+      <li><b>Zero bot or spam traffic</b><span>Every single proof is manually checked before a Naira leaves your campaign pool.</span></li>
+      <li><b>Founding Partner badge</b><span>Lock in priority placement and early-partner rates as EarnCircle scales across campuses.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="waitlist" id="waitlist">
+  <div class="wrap waitlist-grid">
+    <div class="waitlist-showcase" data-reveal>
+      <svg class="ec-logo is-orbiting" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <circle cx="100" cy="100" r="94" fill="#10B981"/>
+        <path d="M100 26a74 74 0 1 1-60.6 116.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".42"/>
+        <g fill="none" stroke="#FFFFFF" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M77 58v84M123 58v84M77 58l46 84"/>
+          <path d="M64 88h72M64 112h72" stroke-width="10"/>
+        </g>
+        <g class="ec-logo__orbit"><circle cx="100" cy="26" r="7" fill="#F5B942"/></g>
+      </svg>
+      <div>
+        <p class="eyebrow">Wave 0 Waitlist</p>
+        <h2>Be first in the Circle</h2>
+        <p id="wl-side-copy">Reserve your spot for EarnCircle's Wave 0 rollout in Lagos. Circle Members get first access to paid Brand Drops; businesses get priority pilot onboarding.</p>
+      </div>
+      <div class="waitlist-facts">
+        <span><span class="check" aria-hidden="true">✓</span><b>Free</b> for all Circle Members</span>
+        <span><span class="check" aria-hidden="true">✓</span>Direct WhatsApp community access</span>
+        <span><span class="check" aria-hidden="true">✓</span>Human-reviewed Brand Drops</span>
+      </div>
+    </div>
+
+    <div class="waitlist-form-wrap delay-1" data-reveal>
+      <form id="wl-form" class="wl-form" novalidate>
+        <div class="form-head">
+          <h3 id="wl-form-title">Join as a Circle Member</h3>
+          <span>Wave 0 Access</span>
+        </div>
+
+        <!-- Dual Role Selector -->
+        <div class="role-tabs" role="tablist" aria-label="Select waitlist type">
+          <button type="button" class="role-tab" id="tab-earner" role="tab" aria-selected="true" data-role="earner">I want to Earn</button>
+          <button type="button" class="role-tab" id="tab-partner" role="tab" aria-selected="false" data-role="partner">I'm a Brand / Sponsor</button>
+        </div>
+
+        <input type="hidden" id="wl-role" name="role" value="Circle Member (User)">
+
+        <div class="row">
+          <div class="field">
+            <label for="wl-name" id="lbl-name">Full name</label>
+            <input id="wl-name" name="name" type="text" autocomplete="name" placeholder="Adaeze Okafor" aria-describedby="err-name" required>
+            <span class="err" id="err-name" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="wl-whatsapp">WhatsApp number</label>
+            <input id="wl-whatsapp" name="whatsapp" type="tel" autocomplete="tel" placeholder="0801 234 5678" aria-describedby="err-whatsapp" required>
+            <span class="err" id="err-whatsapp" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="wl-email" id="lbl-email">Email address</label>
+          <input id="wl-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="err-email" required>
+          <span class="err" id="err-email" aria-live="polite"></span>
+        </div>
+
+        <!-- Earner-Specific Field -->
+        <div class="field" id="field-campus">
+          <label for="wl-campus">Campus or Area in Lagos</label>
+          <select id="wl-campus" name="campus_or_area" aria-describedby="err-campus">
+            <option value="">Select your campus or area</option>
+            <option>LASU (Ojo / Epe / Ikeja)</option>
+            <option>UNILAG (Akoka)</option>
+            <option>YABATECH</option>
+            <option>LASPOTECH / LASUSTECH</option>
+            <option>Ikeja / Mainland</option>
+            <option>Lekki / Victoria Island / Island</option>
+            <option>Other Lagos Location</option>
+          </select>
+          <span class="err" id="err-campus" aria-live="polite"></span>
+        </div>
+
+        <!-- Sponsor-Specific Fields (Hidden by default until Brand tab selected) -->
+        <div id="partner-fields" hidden>
+          <div class="row">
+            <div class="field">
+              <label for="wl-company">Business / Brand name</label>
+              <input id="wl-company" name="company" type="text" autocomplete="organization" placeholder="e.g. ChopLife Kitchen" aria-describedby="err-company">
+              <span class="err" id="err-company" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="wl-industry">Industry</label>
+              <select id="wl-industry" name="industry" aria-describedby="err-industry">
+                <option value="">Select industry</option>
+                <option>Food &amp; Beverage</option>
+                <option>Tech &amp; Mobile Apps</option>
+                <option>Fintech</option>
+                <option>Fashion &amp; Beauty</option>
+                <option>Retail &amp; E-commerce</option>
+                <option>Entertainment &amp; Events</option>
+                <option>Education</option>
+                <option>Telecoms</option>
+                <option>Other</option>
+              </select>
+              <span class="err" id="err-industry" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="wl-submit">Join the Wave 0 Waitlist</button>
+        <p class="fine" id="wl-note">We'll only contact you with your Wave 0 invite and Brand Drop updates.</p>
+      </form>
+
+      <div class="done" id="wl-done" role="status" aria-live="polite" tabindex="-1" hidden>
+        <h3>You're in, <span id="wl-who"></span>!</h3>
+        <p id="wl-done-msg"></p>
+        <div class="done-box" id="wl-community-box">
+          <p><b>Next step:</b> Join the Wave 0 WhatsApp Community to get notified the second our first funded Brand Drops go live.</p>
+          <!-- Replace # with your actual WhatsApp Community invite link -->
+          <a class="btn btn-primary btn-sm" href="#waitlist" id="wa-invite-link" target="_blank" rel="noopener">Join Wave 0 WhatsApp Community</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="footer-brand" href="#top" aria-label="EarnCircle home">
+      <svg class="ec-logo" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <circle cx="100" cy="100" r="94" fill="#10B981"/>
+        <path d="M100 26a74 74 0 1 1-60.6 116.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".42"/>
+        <g fill="none" stroke="#FFFFFF" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M77 58v84M123 58v84M77 58l46 84"/>
+          <path d="M64 88h72M64 112h72" stroke-width="10"/>
+        </g>
+        <g class="ec-logo__orbit"><circle cx="100" cy="26" r="7" fill="#F5B942"/></g>
+      </svg>
+      <span>EarnCircle</span>
+    </a>
+    <div class="footer-meta">
+      <span>© 2026 EarnCircle · Lagos, Nigeria</span>
+      <span>Wave 0 Pre-Launch · Free for Circle Members</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const FORM_ENDPOINT = "https://formspree.io/f/mnpvjeka";
+/* Paste your WhatsApp Community invite URL below (e.g. "https://chat.whatsapp.com/xxxxx") */
+const WHATSAPP_COMMUNITY_URL = "";
+
+/* 1. Interactive Ecosystem Simulator (Brand Drop -> Proof -> Review -> Tap Wallet -> Payout) */
+(function () {
+  const nodes = Array.from(document.querySelectorAll(".sim-node"));
+  const bar = document.getElementById("sim-bar");
+  const stepLabel = document.getElementById("sim-step-label");
+  const badge = document.getElementById("sim-badge");
+  const title = document.getElementById("sim-title");
+  const desc = document.getElementById("sim-desc");
+  const walletBar = document.getElementById("wallet-bar");
+  const walletBal = document.getElementById("wallet-bal");
+  const walletBtn = document.getElementById("wallet-btn");
+  const walletBtnText = document.getElementById("wallet-btn-text");
+  const tapCursor = document.getElementById("tap-cursor");
+  const tapRipple = document.getElementById("tap-ripple");
+  const coinPop = document.getElementById("coin-pop");
+
+  if (!nodes.length) return;
+
+  const stages = [
+    {
+      node: 0,
+      progress: "25%",
+      label: "Step 01 · Growth Partner",
+      badge: "Funds Verified",
+      gold: false,
+      title: "Brand locks budget & posts a Drop",
+      desc: "A Lagos brand funds 120 spots at ₦1,500 per verified action. Budget is confirmed before going live.",
+      bal: "₦0.00",
+      btnState: "locked",
+      btnText: "Locked · Drop live"
+    },
+    {
+      node: 1,
+      progress: "50%",
+      label: "Step 02 · Circle Member",
+      badge: "Proof Uploaded",
+      gold: false,
+      title: "User completes task & sends proof",
+      desc: "A student claims the Brand Drop, follows the instructions, and submits screenshot proof in seconds.",
+      bal: "₦0.00",
+      btnState: "locked",
+      btnText: "Locked · In review"
+    },
+    {
+      node: 2,
+      progress: "75%",
+      label: "Step 03 · Human Review",
+      badge: "Approved ✓",
+      gold: true,
+      title: "Human reviewer verifies submission",
+      desc: "Our review team confirms the proof is genuine. Your wallet reward unlocks immediately.",
+      bal: "₦0.00",
+      btnState: "ready",
+      btnText: "Tap to claim ₦1,500"
+    },
+    {
+      node: 3,
+      progress: "100%",
+      label: "Step 04 · Instant Payout",
+      badge: "Wallet Credited",
+      gold: false,
+      title: "Tap wallet & receive Naira payout",
+      desc: "User taps their wallet button—₦1,500 is credited instantly and ready for bank withdrawal.",
+      bal: "₦1,500.00",
+      btnState: "paid",
+      btnText: "Credited · Withdraw"
+    }
+  ];
+
+  let current = 0;
+  let timer = null;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function triggerTapAnimation() {
+    if (reduceMotion) return;
+    tapCursor.classList.remove("is-tapping");
+    tapRipple.classList.remove("pulse");
+    coinPop.classList.remove("animate");
+    void tapCursor.offsetWidth;
+
+    tapCursor.classList.add("is-tapping");
+    setTimeout(() => {
+      walletBtn.classList.add("is-tapped");
+      tapRipple.classList.add("pulse");
+      coinPop.classList.add("animate");
+      walletBal.classList.add("bump");
+      setTimeout(() => {
+        walletBtn.classList.remove("is-tapped");
+        walletBal.classList.remove("bump");
+      }, 320);
+    }, 580);
+  }
+
+  function renderStage(idx, animateTap) {
+    current = idx;
+    const s = stages[idx];
+
+    nodes.forEach((n, i) => {
+      n.classList.toggle("is-active", i === s.node);
+      n.classList.toggle("is-passed", i < s.node);
+      n.setAttribute("aria-selected", i === s.node ? "true" : "false");
+    });
+
+    bar.style.width = s.progress;
+    stepLabel.textContent = s.label;
+    badge.textContent = s.badge;
+    badge.classList.toggle("is-gold", s.gold);
+    title.textContent = s.title;
+    desc.textContent = s.desc;
+
+    walletBtn.classList.remove("is-ready", "is-paid", "is-tapped");
+    walletBar.classList.remove("is-credited");
+
+    if (s.btnState === "ready") {
+      walletBtn.classList.add("is-ready");
+      walletBal.textContent = s.bal;
+      walletBtnText.textContent = s.btnText;
+    } else if (s.btnState === "paid") {
+      walletBtn.classList.add("is-paid");
+      walletBar.classList.add("is-credited");
+      walletBtnText.textContent = s.btnText;
+      if (animateTap) {
+        triggerTapAnimation();
+        setTimeout(() => { walletBal.textContent = s.bal; }, 580);
+      } else {
+        walletBal.textContent = s.bal;
+      }
+    } else {
+      walletBal.textContent = s.bal;
+      walletBtnText.textContent = s.btnText;
+    }
+  }
+
+  function startLoop() {
+    if (reduceMotion) return;
+    clearInterval(timer);
+    timer = setInterval(() => {
+      const next = (current + 1) % stages.length;
+      renderStage(next, next === 3);
+    }, 3200);
+  }
+
+  nodes.forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      renderStage(idx, idx === 3);
+      startLoop();
+    });
+  });
+
+  walletBtn.addEventListener("click", () => {
+    renderStage(3, true);
+    startLoop();
+  });
+
+  renderStage(0, false);
+  startLoop();
+})();
+
+/* 2. Dual Role Switcher & Waitlist Submission */
+(function () {
+  const form = document.getElementById("wl-form");
+  const done = document.getElementById("wl-done");
+  const btn = document.getElementById("wl-submit");
+  const f = (id) => document.getElementById(id);
+
+  const tabEarner = f("tab-earner");
+  const tabPartner = f("tab-partner");
+  const roleInput = f("wl-role");
+  const fieldCampus = f("field-campus");
+  const partnerFields = f("partner-fields");
+  const formTitle = f("wl-form-title");
+  const lblName = f("lbl-name");
+  const lblEmail = f("lbl-email");
+  const waLink = f("wa-invite-link");
+  const communityBox = f("wl-community-box");
+
+  let activeRole = "earner";
+
+  function switchRole(role) {
+    activeRole = role;
+    const isPartner = role === "partner";
+
+    tabEarner.setAttribute("aria-selected", !isPartner ? "true" : "false");
+    tabPartner.setAttribute("aria-selected", isPartner ? "true" : "false");
+
+    roleInput.value = isPartner ? "Growth Partner (Brand/Sponsor)" : "Circle Member (User)";
+    formTitle.textContent = isPartner ? "Apply as a Growth Partner" : "Join as a Circle Member";
+    lblName.textContent = isPartner ? "Your name" : "Full name";
+    lblEmail.textContent = isPartner ? "Work email" : "Email address";
+    btn.textContent = isPartner ? "Join Partner Waitlist" : "Join the Wave 0 Waitlist";
+
+    fieldCampus.hidden = isPartner;
+    partnerFields.hidden = !isPartner;
+
+    ["name", "whatsapp", "email", "campus", "company", "industry"].forEach((k) => setErr(k, ""));
+  }
+
+  tabEarner.addEventListener("click", () => switchRole("earner"));
+  tabPartner.addEventListener("click", () => switchRole("partner"));
+
+  document.querySelectorAll("[data-select-role]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const targetRole = trigger.getAttribute("data-select-role");
+      if (targetRole === "partner" || targetRole === "earner") {
+        switchRole(targetRole);
+      }
+    });
+  });
+
+  function setErr(id, msg) {
+    const field = f("wl-" + id);
+    const err = f("err-" + id);
+    if (err) err.textContent = msg;
+    if (field) field.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = f("wl-name").value.trim();
+    const whatsapp = f("wl-whatsapp").value.trim();
+    const email = f("wl-email").value.trim();
+    const campus = f("wl-campus").value;
+    const company = f("wl-company").value.trim();
+    const industry = f("wl-industry").value;
+
+    let ok = true;
+    ["name", "whatsapp", "email", "campus", "company", "industry"].forEach((k) => setErr(k, ""));
+
+    if (!name) { setErr("name", "Enter your name."); ok = false; }
+    if (!whatsapp || whatsapp.replace(/\D/g, "").length < 10) {
+      setErr("whatsapp", "Enter a valid WhatsApp number.");
+      ok = false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setErr("email", "Enter a valid email address.");
+      ok = false;
+    }
+
+    if (activeRole === "earner") {
+      if (!campus) { setErr("campus", "Select your campus or Lagos area."); ok = false; }
+    } else {
+      if (!company) { setErr("company", "Enter your brand or business name."); ok = false; }
+      if (!industry) { setErr("industry", "Select your industry."); ok = false; }
+    }
+
+    if (!ok) {
+      const firstInvalid = form.querySelector('[aria-invalid="true"]');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    f("wl-who").textContent = name.split(" ")[0];
+
+    if (WHATSAPP_COMMUNITY_URL) {
+      waLink.href = WHATSAPP_COMMUNITY_URL;
+    } else {
+      communityBox.hidden = activeRole === "partner";
+      waLink.hidden = !WHATSAPP_COMMUNITY_URL;
+    }
+
+    const successText = activeRole === "partner"
+      ? "Your brand is on the Wave 0 Growth Partner waitlist. We'll reach out to " + email + " and your WhatsApp shortly to set up your pilot Brand Drop."
+      : "Your Wave 0 Circle Member spot is reserved! We'll send your invite link to " + email + " and your WhatsApp as soon as our first Brand Drops go live.";
+
+    if (!FORM_ENDPOINT) {
+      f("wl-done-msg").textContent = successText;
+      form.hidden = true; done.hidden = false; done.focus();
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = "Reserving spot…";
+    form.setAttribute("aria-busy", "true");
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: new FormData(form)
+      });
+      if (!res.ok) throw new Error();
+      f("wl-done-msg").textContent = successText;
+      form.hidden = true; done.hidden = false; done.focus();
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = activeRole === "partner" ? "Join Partner Waitlist" : "Join the Wave 0 Waitlist";
+      f("wl-note").textContent = "We couldn't save your spot right now. Check your connection and try again.";
+    } finally {
+      form.setAttribute("aria-busy", "false");
+    }
+  });
+})();
+
+/* 3. Scroll Reveal */
+(function () {
+  const items = Array.from(document.querySelectorAll("[data-reveal]"));
+  if (!items.length) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reveal = (el) => el.classList.add("is-revealed");
+  if (reduce || !("IntersectionObserver" in window)) {
+    items.forEach(reveal);
+    return;
+  }
+  let observer;
+  try {
+    observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          reveal(entry.target);
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    items.forEach((el) => observer.observe(el));
+  } catch (err) {
+    items.forEach(reveal);
+    return;
+  }
+  window.addEventListener("load", () => {
+    window.setTimeout(() => {
+      if (!items.some((el) => el.classList.contains("is-revealed"))) {
+        items.forEach(reveal);
+        return;
+      }
+      items.forEach((el) => {
+        if (el.classList.contains("is-revealed")) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) reveal(el);
+      });
+    }, 1200);
+  });
+})();
+const TELEGRAM_COMMUNITY_URL = "https://t.me/Earncircletelegram";
+const TIKTOK_URL = "https://www.tiktok.com/@earncircle1?_r=1&_t=ZS-9CDtpcV27e8";F
+</script>
+
+</body>
+</html>

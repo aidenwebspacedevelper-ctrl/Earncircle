@@ -18,12 +18,13 @@
     campaign_tasks: [
       { id: 't1', title: 'One-week study plan', status: 'active', campaign_id: 'c1', reward_kobo: 120000 },
       { id: 't2', title: 'Campus snack survey', status: 'active', campaign_id: 'c1', reward_kobo: 80000 },
-      { id: 't3', title: 'Screen-free challenge', status: 'paused', campaign_id: 'c2', reward_kobo: 150000 }
+      { id: 't3', title: 'Screen-free challenge', status: 'paused', campaign_id: 'c2', reward_kobo: 150000 },
+      { id: 't4', title: 'Campus coffee taste test', status: 'active', campaign_id: 'c2', reward_kobo: 60000 }
     ],
     campaigns: [
-      { id: 'c1', title: 'Smarter Study Week', status: 'active', target_pool_kobo: 5000000, created_at: iso(20) },
-      { id: 'c2', title: 'Campus Voices', status: 'active', target_pool_kobo: 3000000, created_at: iso(12) },
-      { id: 'c3', title: 'Wellbeing pilot', status: 'draft', target_pool_kobo: null, created_at: iso(4) }
+      { id: 'c1', title: 'Smarter Study Week', sponsor_name: 'Paperplane Notes', status: 'active', target_pool_kobo: 5000000, created_at: iso(20) },
+      { id: 'c2', title: 'Campus Voices', sponsor_name: 'Campus Radio', status: 'active', target_pool_kobo: 3000000, created_at: iso(12) },
+      { id: 'c3', title: 'Wellbeing pilot', sponsor_name: 'Wellbeing Lab', status: 'draft', target_pool_kobo: null, created_at: iso(4) }
     ],
     campaign_funding: [
       { id: 'f1', campaign_id: 'c1', amount_kobo: 4000000, status: 'verified' },
@@ -36,9 +37,15 @@
       { campaign_id: 'c3', funded_kobo: 0, remaining_kobo: 0, committed_kobo: 0, spent_kobo: 0 }
     ],
     task_submissions: [
+      { id: 's0', user_id: 'u_sam', task_id: 't2', status: 'approved', reward_kobo: 80000, created_at: iso(5), reviewed_at: iso(4) },
       { id: 's1', user_id: 'u_sam', task_id: 't1', status: 'pending', reward_kobo: 120000, created_at: iso(2) },
+      { id: 's1b', user_id: 'u_sam', task_id: 't1', status: 'rejected', reward_kobo: 120000, created_at: iso(3), reviewed_at: iso(2), rejection_reason: 'Add a short reflection before resubmitting.' },
       { id: 's2', user_id: 'u_jordan', task_id: 't2', status: 'pending', reward_kobo: 80000, created_at: iso(1, 5) },
       { id: 's3', user_id: 'u_riley', task_id: 't3', status: 'pending', reward_kobo: 150000, created_at: iso(1) }
+    ],
+    referrals: [
+      { id: 'r1', referrer_id: 'u_sam', invitee_id: 'u_riley', status: 'verified', reward_kobo: 50000, created_at: iso(10), verified_at: iso(9) },
+      { id: 'r2', referrer_id: 'u_sam', invitee_id: 'u_jordan', status: 'pending', reward_kobo: 50000, created_at: iso(4), verified_at: null }
     ],
     audit_logs: [
       { id: 'a1', actor_id: 'u_admin', action: 'task_submission.approved', target_type: 'task_submission', target_id: 's9', created_at: iso(0, 2) },

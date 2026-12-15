@@ -71,14 +71,10 @@
         buttons.delete(button);
         return;
       }
+      const nextLabel = dark ? 'Switch to light theme' : 'Switch to dark theme';
       button.setAttribute('aria-pressed', String(dark));
-      button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-      button.setAttribute('title', dark ? 'Switch to light theme' : 'Switch to dark theme');
-      const label = button.querySelector('[data-theme-label]');
-      if (label) {
-        const nextLabel = dark ? 'Light theme' : 'Dark theme';
-        if (label.textContent !== nextLabel) label.textContent = nextLabel;
-      }
+      button.setAttribute('aria-label', nextLabel);
+      button.setAttribute('data-tip', nextLabel);
       button.dataset.themeState = theme;
     });
   }
@@ -144,8 +140,7 @@
       '<svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none">',
       '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
       '</svg>',
-      '</span>',
-      opts.hideLabel ? '' : '<span class="theme-toggle__label" data-theme-label>Dark theme</span>'
+      '</span>'
     ].join('');
 
     button.addEventListener('click', () => {
@@ -160,33 +155,42 @@
     return button;
   }
 
+  /* Exactly one persistent control, docked bottom-left. It is created only
+     while an authenticated account is resolved, and removed on sign-out. */
+  function ensureDock() {
+    if (!user || !document.body) {
+      removeDock();
+      return null;
+    }
+
+    let dock = document.getElementById('ec-theme-dock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.id = 'ec-theme-dock';
+      dock.className = 'ec-theme-dock';
+      dock.setAttribute('data-theme-slot', '');
+      document.body.appendChild(dock);
+    }
+
+    let button = dock.querySelector('.theme-toggle');
+    if (!button) button = mountToggle(dock, { compact: true });
+    else buttons.add(button);
+    return button;
+  }
+
+  function removeDock() {
+    const dock = document.getElementById('ec-theme-dock');
+    if (dock) dock.remove();
+    buttons.clear();
+  }
+
   function mountAllSlots() {
-    document.querySelectorAll('[data-theme-slot]').forEach((slot) => {
-      if (slot.dataset.themeMounted === '1') {
-        const existing = slot.querySelector('.theme-toggle');
-        if (existing) buttons.add(existing);
-        if (!user) {
-          slot.hidden = true;
-          slot.innerHTML = '';
-          slot.dataset.themeMounted = '';
-        }
-        return;
-      }
-      const compact = slot.hasAttribute('data-compact-slot');
-      const hideLabel = slot.hasAttribute('data-icon-slot');
-      const button = mountToggle(slot, { compact: compact, hideLabel: hideLabel });
-      if (button) slot.dataset.themeMounted = '1';
-    });
+    ensureDock();
     syncControls();
   }
 
   function unmountToggles() {
-    document.querySelectorAll('[data-theme-slot]').forEach((slot) => {
-      slot.hidden = true;
-      slot.innerHTML = '';
-      slot.dataset.themeMounted = '';
-    });
-    buttons.clear();
+    removeDock();
   }
 
   function supabaseUserId() {
