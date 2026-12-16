@@ -136,29 +136,38 @@
   const signup = $('#signup-form');
   if (signup) {
     const f = signup.elements;
+    const refParam = (params.get('ref') || '').trim().slice(0, 32).toUpperCase();
+    if (refParam && f.referralCode) {
+      f.referralCode.value = refParam;
+      const refNote = $('#ref-note');
+      if (refNote) refNote.hidden = false;
+    }
+
     if (real) {
       const max = new Date(); max.setFullYear(max.getFullYear() - 18);
       f.dateOfBirth.max = max.toISOString().slice(0, 10);
       EC.auth.init().then((user) => { if (user) go(user); }).catch((e) => formError(signup, e.message));
-    } else {
-      const ref = params.get('ref');
-      if (ref) { f.refCode.value = ref.slice(0, 20); $('#ref-note').hidden = false; }
     }
 
     signup.addEventListener('submit', async (e) => {
       e.preventDefault();
       formError(signup, '');
       const btn = signup.querySelector('[type=submit]');
+      const referralCode = (f.referralCode ? f.referralCode.value : '').trim().toUpperCase();
       try {
         if (!real) {
           if (!f.agree.checked) throw new Error('Please accept the terms to continue.');
-          return go(EC.store.register({ name: f.fullName.value, email: f.email.value, refCode: f.refCode.value }));
+          return go(EC.store.register({ name: f.fullName.value, email: f.email.value, refCode: referralCode }));
         }
         if (f.password.value !== f.confirm.value) throw new Error('The two passwords do not match.');
         busy(btn, true, 'Creating account…');
         const result = await EC.auth.signUp({
-          fullName: f.fullName.value, email: f.email.value, password: f.password.value,
-          dateOfBirth: f.dateOfBirth.value, accepted: f.agree.checked
+          fullName: f.fullName.value,
+          email: f.email.value,
+          password: f.password.value,
+          dateOfBirth: f.dateOfBirth.value,
+          accepted: f.agree.checked,
+          referralCode
         });
         if (result.status === 'signed_in') return go(result.user);
         $('#done-email').textContent = result.email;

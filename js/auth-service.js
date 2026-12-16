@@ -1,4 +1,3 @@
-
 /*
  * Authentication service.
  *   • Real mode (Supabase configured): email + password with email confirmation.
@@ -161,9 +160,10 @@
       return initPromise;
     },
 
-    async signUp({ fullName, email, password, dateOfBirth, accepted }) {
+    async signUp({ fullName, email, password, dateOfBirth, accepted, referralCode }) {
       fullName = clean(fullName);
       email = clean(email).toLowerCase();
+      referralCode = clean(referralCode).toUpperCase().slice(0, 32);
       if (fullName.length < 2 || fullName.length > 60) throw fail('Enter your full name (2–60 characters).');
       if (!validEmail(email)) throw fail('Enter a valid email address.');
       const pw = passwordProblem(password);
@@ -174,7 +174,12 @@
       const { data, error } = await client.auth.signUp({
         email, password,
         options: {
-          data: { full_name: fullName, date_of_birth: dateOfBirth, terms_accepted: true },
+          data: {
+            full_name: fullName,
+            date_of_birth: dateOfBirth,
+            terms_accepted: true,
+            referral_code: referralCode || null
+          },
           emailRedirectTo: new URL('login.html?confirmed=1', location.href).href
         }
       });

@@ -174,19 +174,9 @@
                 `
                 : `<p class="small muted">No referral code assigned to your profile yet.</p>`
               }
-            </section>
-
-            <section class="card">
-              <h2>Claim a referral code</h2>
               ${data.referredBy
-                ? `<p class="small muted">Referral already applied to your account${data.referrerName ? ` (invited by <strong>${esc(data.referrerName)}</strong>)` : ''}.</p>`
-                : `
-                  <p class="small muted">Invited by another student? Enter their referral code below.</p>
-                  <form id="claim-referral-form" class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
-                    <input id="claim-code-input" type="text" class="input" placeholder="e.g. EARN123" maxlength="32" style="max-width:220px;text-transform:uppercase" required>
-                    <button type="submit" class="btn" id="claim-code-btn">Apply code</button>
-                  </form>
-                `
+                ? `<p class="small muted" style="margin-top:12px">Joined via referral${data.referrerName ? ` from <strong>${esc(data.referrerName)}</strong>` : ''}.</p>`
+                : ''
               }
             </section>
           </div>
@@ -216,7 +206,7 @@
             <section class="card">
               <h2>How referral rewards work</h2>
               <p class="small muted">1. Share your referral code or invite link with a classmate.</p>
-              <p class="small muted">2. They sign up and claim your referral code (status starts as joined).</p>
+              <p class="small muted">2. They enter your referral code when creating their account.</p>
               <p class="small muted">3. Once their task submission is approved, the referral moves to verified.</p>
             </section>
           </div>
@@ -243,34 +233,6 @@
             toast('Invite link copied');
           } catch {
             toast('Could not copy link automatically', 'error');
-          }
-        });
-      }
-
-      const claimForm = view.querySelector('#claim-referral-form');
-      if (claimForm) {
-        claimForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const input = view.querySelector('#claim-code-input');
-          const submitBtn = view.querySelector('#claim-code-btn');
-          const code = (input?.value || '').trim().toUpperCase();
-
-          if (!code) {
-            toast('Enter a referral code first', 'error');
-            return;
-          }
-
-          if (submitBtn) submitBtn.disabled = true;
-          try {
-            const client = await EC.auth.getClient();
-            const { error } = await client.rpc('claim_referral_code', { p_code: code });
-            if (error) throw new Error(error.message);
-
-            toast('Referral code claimed');
-            await render(view, user);
-          } catch (err) {
-            toast(err.message || 'Could not claim referral code', 'error');
-            if (submitBtn) submitBtn.disabled = false;
           }
         });
       }

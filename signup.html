@@ -156,6 +156,15 @@
             <p class="field-msg" id="signup-dob-error" aria-live="polite" hidden></p>
           </div>
 
+          <div class="field" data-field="referralCode">
+            <label class="field-label" for="signup-referral">Referral code <span class="muted">(optional)</span></label>
+            <div class="input-shell">
+              <input id="signup-referral" name="referralCode" type="text" maxlength="32" autocapitalize="characters" spellcheck="false" placeholder="e.g. EARN123" style="text-transform:uppercase" aria-describedby="signup-referral-help signup-referral-error">
+            </div>
+            <p class="field-hint" id="signup-referral-help">Have a classmate's code? Enter it here when creating your account.</p>
+            <p class="field-msg" id="signup-referral-error" aria-live="polite" hidden></p>
+          </div>
+
           <div class="field field--check" data-field="agree">
             <label class="auth-check">
               <input type="checkbox" name="agree" data-validate="agree" aria-describedby="signup-agree-error">
