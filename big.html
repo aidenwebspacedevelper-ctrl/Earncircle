@@ -1130,11 +1130,10 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #B42318;
   </div>
 </footer>
 
-<script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://lgfuaiouilbnixcfrfev.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_pyg11ndtE2tgGWLpnIs0iA_tOASvpuW";
 /* Paste your WhatsApp Community invite URL below (e.g. "https://chat.whatsapp.com/xxxxx") */
 const WHATSAPP_COMMUNITY_URL = "";
 
@@ -1410,8 +1409,7 @@ const WHATSAPP_COMMUNITY_URL = "";
       !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
 
     if (!hasSupabaseConfig) {
-      f("wl-done-msg").textContent = successText;
-      form.hidden = true; done.hidden = false; done.focus();
+      f("wl-note").textContent = "Sign-up is not available right now. Please try again later.";
       return;
     }
 
