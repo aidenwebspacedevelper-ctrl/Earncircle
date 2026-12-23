@@ -75,7 +75,7 @@
         <div class="page-head">
           <div>
             <h1>Campaigns</h1>
-            <p class="muted">Explore active sponsor campaigns, reward pools, and payouts.</p>
+            <p class="muted">Explore active sponsor campaigns and payouts.</p>
           </div>
           <span class="badge neutral">LIVE</span>
         </div>
@@ -110,7 +110,7 @@
         <div class="page-head">
           <div>
             <h1>Campaigns (${campaigns.length})</h1>
-            <p class="muted">Pick a campaign, review its reward pool and rules, and complete tasks to earn.</p>
+            <p class="muted">Pick a campaign, check availability, and complete tasks to earn.</p>
           </div>
           <span class="badge neutral">LIVE</span>
         </div>
@@ -121,7 +121,7 @@
             const funded = Number(c.pool?.funded_kobo || c.target_pool_kobo || 0);
             const remaining = Number(c.pool?.remaining_kobo ?? funded);
             const used = Math.max(0, funded - remaining);
-            const pct = funded > 0 ? Math.min(100, Math.round((used / funded) * 100)) : 0;
+            const pct = funded > 0 ? Math.min(100, Math.max(0, Math.round((used / funded) * 100))) : 0;
 
             const rewards = c.tasks.map((t) => Number(t.reward_kobo || 0));
             const maxReward = rewards.length ? Math.max(...rewards) : 0;
@@ -155,14 +155,15 @@
                   ` : ''}
 
                   ${funded > 0 ? `
-                    <div style="margin:12px 0">
-                      <div class="row between small">
-                        <strong>Pool remaining</strong>
-                        <span>${esc(money(remaining))} / ${esc(money(funded))}</span>
-                      </div>
-                      <div style="height:8px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden;margin-top:6px">
-                        <div style="height:100%;width:${pct}%;background:var(--primary,#2563eb);border-radius:99px"></div>
-                      </div>
+                    <div
+                      role="progressbar"
+                      aria-label="Campaign progress"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-valuenow="${pct}"
+                      style="height:8px;background:var(--line,#e5e7eb);border-radius:99px;overflow:hidden;margin:12px 0"
+                    >
+                      <div style="height:100%;width:${pct}%;background:var(--primary,#2563eb);border-radius:99px"></div>
                     </div>
                   ` : ''}
 

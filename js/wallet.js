@@ -22,6 +22,19 @@
     return { isOpen, dayName };
   }
 
+  function renderWithdrawRulesBox(dayName, isOpen) {
+    return `
+      <div class="notice" style="margin:12px 0">
+        <strong>Before you withdraw</strong>
+        <ul class="small" style="margin:6px 0 0;padding-left:18px">
+          <li><strong>Minimum:</strong> ₦100.00 per withdrawal request.</li>
+          <li><strong>Payout window:</strong> Thursdays &amp; Fridays (Lagos time)${!isOpen ? ` — today is ${esc(dayName)}` : ''}.</li>
+          <li><strong>Account details:</strong> double-check your 10-digit NUBAN account number and name before submitting.</li>
+        </ul>
+      </div>
+    `;
+  }
+
   async function loadWalletData(userId) {
     const client = await EC.auth.getClient();
 
@@ -203,19 +216,13 @@
               </div>
 
               ${!win.isOpen ? `
-                <p class="small muted" style="margin:12px 0 0">
-                  Withdrawals open every <strong>Thursday and Friday</strong> (Lagos time). Today is ${esc(win.dayName)}.
-                </p>
+                ${renderWithdrawRulesBox(win.dayName, false)}
               ` : `
-                <p class="small muted" style="margin:8px 0 12px">
-                  Minimum withdrawal is <strong>₦100.00</strong>. Payouts are transferred manually to your Nigerian bank account.
-                </p>
-
                 <form id="withdraw-form" novalidate>
                   <div class="form-error" role="alert" hidden></div>
 
                   ${!showBankInputs ? `
-                    <div class="notice" style="margin-bottom:12px">
+                    <div class="notice" style="margin:12px 0">
                       <div class="row between">
                         <div>
                           <strong>${esc(savedBank)}</strong>
@@ -244,6 +251,8 @@
                     <input name="amount" type="number" min="100" step="0.01" inputmode="decimal" required placeholder="e.g. 1000">
                     <span class="hint">Available: ${esc(money(summary.availableKobo))}</span>
                   </label>
+
+                  ${renderWithdrawRulesBox(win.dayName, true)}
 
                   <button class="btn btn-block" type="submit" ${summary.availableKobo < 10000 ? 'disabled' : ''}>
                     ${summary.availableKobo < 10000 ? 'Minimum ₦100 required' : 'Request withdrawal'}

@@ -8,6 +8,7 @@
   let user;
   let view;
   let dlg;
+  let activePreviewUrl = '';
 
   let state = {
     tasks: [],
@@ -26,6 +27,13 @@
       maximumFractionDigits: 2
     }).format(amount);
   };
+
+  function clearPreviewUrl() {
+    if (activePreviewUrl) {
+      URL.revokeObjectURL(activePreviewUrl);
+      activePreviewUrl = '';
+    }
+  }
 
   async function getClient() {
     return await EC.auth.getClient();
@@ -431,7 +439,39 @@
     return blocks.join('');
   }
 
+  function renderProofChecklist(t, requiresImage, requiresLink, requiresText, customFields) {
+    const items = [];
+
+    if (requiresImage) {
+      items.push('<li><strong>Screenshot / image</strong> — JPG, PNG, or WebP (max 5 MB) showing completion.</li>');
+    }
+    if (requiresLink) {
+      items.push('<li><strong>Proof link</strong> — direct <code>https://</code> URL to your post, clip, or profile.</li>');
+    }
+    if (requiresText) {
+      items.push('<li><strong>Written proof</strong> — at least 10 characters explaining what you completed.</li>');
+    }
+    for (const label of customFields) {
+      items.push(`<li><strong>${esc(label)}</strong> — required handle, username, or ID.</li>`);
+    }
+    if (t.requirements?.promo_code) {
+      items.push(`<li><strong>Promo code / tag</strong> — include <code>${esc(t.requirements.promo_code)}</code>.</li>`);
+    }
+    if (!items.length) {
+      items.push('<li><strong>Proof note</strong> — add a short note or link if helpful.</li>');
+    }
+
+    return `
+      <div class="notice" style="margin:0 0 12px">
+        <strong>Before you submit — proof checklist</strong>
+        <ul class="small" style="margin:6px 0 0;padding-left:18px">${items.join('')}</ul>
+      </div>
+    `;
+  }
+
   function openTask(id) {
+    clearPreviewUrl();
+
     const t = buildTasksWithSubmissions().find((x) => x.id === id);
     if (!t) {
       dlg.innerHTML = `
@@ -501,6 +541,7 @@
           ${outcome}
           ${canSubmit ? `
             <h3>Submit your proof</h3>
+            ${renderProofChecklist(t, requiresImage, requiresLink, requiresText, customFields)}
             <form id="submit-form" novalidate>
               <div class="form-error" role="alert" hidden></div>
 
@@ -551,12 +592,16 @@
         const imgInput = form.elements.proofImage;
         if (imgInput) {
           imgInput.addEventListener('change', () => {
+            clearPreviewUrl();
             const file = imgInput.files?.[0];
             const wrap = $('#proof-preview-wrap', dlg);
             const img = $('#proof-preview', dlg);
             if (file && wrap && img) {
-              img.src = URL.createObjectURL(file);
+              activePreviewUrl = URL.createObjectURL(file);
+              img.src = activePreviewUrl;
               wrap.hidden = false;
+            } else if (wrap) {
+              wrap.hidden = true;
             }
           });
         }
@@ -666,6 +711,7 @@
       });
 
       dlg.addEventListener('close', () => {
+        clearPreviewUrl();
         const toasts = $('#toasts', dlg);
         if (toasts) document.body.appendChild(toasts);
         if (location.search) history.replaceState(null, '', location.pathname);
