@@ -27,7 +27,7 @@
       <div class="notice" style="margin:12px 0">
         <strong>Before you withdraw</strong>
         <ul class="small" style="margin:6px 0 0;padding-left:18px">
-          <li><strong>Minimum:</strong> ₦100.00 per withdrawal request.</li>
+          <li><strong>Minimum:</strong> ₦200.00 per withdrawal request.</li>
           <li><strong>Payout window:</strong> Thursdays &amp; Fridays (Lagos time)${!isOpen ? ` — today is ${esc(dayName)}` : ''}.</li>
           <li><strong>Account details:</strong> double-check your 10-digit NUBAN account number and name before submitting.</li>
         </ul>
@@ -248,14 +248,14 @@
 
                   <label class="field">
                     <span>Amount to withdraw (NGN)</span>
-                    <input name="amount" type="number" min="100" step="0.01" inputmode="decimal" required placeholder="e.g. 1000">
+                    <input name="amount" type="number" min="200" step="0.01" inputmode="decimal" required placeholder="e.g. 1000">
                     <span class="hint">Available: ${esc(money(summary.availableKobo))}</span>
                   </label>
 
                   ${renderWithdrawRulesBox(win.dayName, true)}
 
-                  <button class="btn btn-block" type="submit" ${summary.availableKobo < 10000 ? 'disabled' : ''}>
-                    ${summary.availableKobo < 10000 ? 'Minimum ₦100 required' : 'Request withdrawal'}
+                  <button class="btn btn-block" type="submit" ${summary.availableKobo < 20000 ? 'disabled' : ''}>
+                    ${summary.availableKobo < 20000 ? 'Minimum ₦200 required' : 'Request withdrawal'}
                   </button>
                 </form>
               `}
@@ -318,8 +318,8 @@
 
             try {
               const amountNgn = Number(wdForm.elements.amount.value);
-              if (!Number.isFinite(amountNgn) || amountNgn < 100) {
-                throw new Error('Minimum withdrawal is ₦100.00.');
+              if (!Number.isFinite(amountNgn) || amountNgn < 200) {
+                throw new Error('Minimum withdrawal is ₦200.00.');
               }
               const amountKobo = Math.round(amountNgn * 100);
               if (amountKobo > summary.availableKobo) {
